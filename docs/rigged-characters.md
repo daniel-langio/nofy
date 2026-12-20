@@ -123,6 +123,41 @@ Art is exported, not drawn by hand: `node tools/character-kit/export.js` writes 
 parts (I-pose, every limb a straight capsule between its pivots) to `assets-src/characters/<id>/`,
 then `tools/build-character.sh <id>` rasterizes them.
 
+### Building a character: body type and outfit
+
+The exporter builds a character from a body type and an outfit of `assets/data/character-kit/wardrobe.json`
+(13 body types, 7 outfits; the rules are in the [style guide](character-style-guide.md)):
+
+```sh
+node tools/character-kit/export.js nori --body hourglass --outfit business
+node tools/character-kit/export.js bastien --body own --outfit trunks --out /tmp/bastien-trunks
+```
+
+Either flag selects the builder (`own` is the character's own body or clothes). Without flags the
+character keeps its own art, unchanged. The parts go to `assets-src/characters/<id>-<body>-<outfit>/`
+unless `--out` is given; non-default builds are generated on demand and not committed. Rasterize one with
+`tools/build-character.sh <id>-<body>-<outfit>`.
+
+What a body type changes: the torso outline (one smooth curve through the shoulder, chest, waist and hip
+widths, softened polygon when `angular`), the pelvis, limb thickness, leg length, and the skeleton: shoulders
+at `150 ± (sh/2 − 16)`, hips at `150 ± 0.23·hp`. What an outfit changes: clothing shapes and colours only, and
+it never touches the body. Far limbs use the shade palette, as in the style guide.
+
+Two differences from the prototype, both because parts are rigid: limbs are straight capsules (no knee
+creases or tube bending), and collars, ties and mock-necks are drawn on the `neck` part, over the neck
+column, so the column never covers them. The jacket hem is drawn on the `torso` part.
+
+Checks, with plain `node` and no dependencies:
+
+```sh
+node tools/character-kit/selfcheck.js      # exports Nori in all 91 builds; 16 parts, round shapes only, far limbs in shade
+node tools/character-kit/palette-check.js  # shade rule and lineup hues; warnings, --strict makes them fail
+```
+
+`palette-check.js` currently warns that the skin shades are mixed about 35% toward deep purple (the guide
+says 15–25%), that Nori's and Eric's hair shades are not darker, and that Bastien's teal cardigan and Eric's
+mint overalls share a hue.
+
 ### Poses and clips
 
 A pose lists only what it changes from `base`. Limbs are either angles (`a`, `b`) or an IK target
