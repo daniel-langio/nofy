@@ -19,7 +19,9 @@ import lombok.Setter;
 import vendredi.soir.nofy.character.ClipAnimator;
 import vendredi.soir.nofy.data.ActionRule;
 import vendredi.soir.nofy.data.BoneDefinition;
+import vendredi.soir.nofy.data.ExpressionSet;
 import vendredi.soir.nofy.data.RigDefinition;
+import vendredi.soir.nofy.data.SlotDefinition;
 
 /**
  * A character assembled from a bone hierarchy, each bone drawing one body part - as opposed to
@@ -45,8 +47,16 @@ public class RiggedEntity implements Entity {
   /** In draw order (the rig's z), which is not the bone tree. */
   private final List<BodyPart> parts;
 
+  /** Interchangeable parts by slot id; empty for rigs without slots. */
+  private final Map<String, Slot> slots;
+
+  /** Bone parts and slots merged by z; z is fixed by the rig, so this is built once. */
+  private final List<Drawable> drawOrder;
+
   private final float width;
   private final float height;
+
+  private ExpressionSet expressions;
 
   private float x = 0f;
   private float y = 0f;
@@ -91,8 +101,50 @@ public class RiggedEntity implements Entity {
     this.bonesById = new HashMap<>();
     bones.forEach(bone -> bonesById.put(bone.getId(), bone));
     this.parts = buildParts(rig, scale, bonesById, regionLoader);
+    this.slots = buildSlots(rig, scale, bonesById, regionLoader);
+    this.drawOrder = buildDrawOrder(parts, slots);
+    // Hands start on the relaxed gesture; without that variant the bone's own part shows.
+    setGesture("near", "relaxed");
+    setGesture("far", "relaxed");
 
     updateBones();
+  }
+
+  /** Remembers the expression table and puts the face on its calm expression. */
+  public void setExpressions(ExpressionSet expressions) {
+    this.expressions = expressions;
+    setExpression("calm");
+  }
+
+  /**
+   * Shows the face parts of an expression. A slot the rig lacks, or a variant it did not export,
+   * leaves that slot empty so the base head shows. The mustache follows the expression's mouth.
+   */
+  public void setExpression(String expressionId) {
+    ExpressionSet.Expression expression =
+        expressions == null ? null : expressions.getExpressions().get(expressionId);
+    if (expression == null) {
+      throw new IllegalArgumentException(String.format("Expression %s not found", expressionId));
+    }
+    activate("eyes", expression.getEyes());
+    activate("brows", expression.getBrows() == null ? "neutral" : expression.getBrows());
+    activate("mouth", expression.getMouth());
+    activate("mustache", expression.getMouth());
+  }
+
+  /** Shows a hand gesture on the near or far hand; a gesture the rig lacks shows the base hand. */
+  public void setGesture(String hand, String gestureId) {
+    if (!hand.equals("near") && !hand.equals("far")) {
+      throw new IllegalArgumentException(String.format("Hand %s must be near or far", hand));
+    }
+    activate("hand_" + hand, gestureId);
+  }
+
+  private void activate(String slotId, String variantId) {
+    Slot slot = slots.get(slotId);
+    if (slot != null) {
+      slot.activate(variantId);
+    }
   }
 
   /** Poses one bone, in degrees counter-clockwise, relative to its parent. */
@@ -129,7 +181,7 @@ public class RiggedEntity implements Entity {
   public void draw(Batch batch) {
     // Draw order is the rig's flat z list, never the bone tree: the far arm draws behind the torso
     // and the near arm in front, though both are children of the same bone.
-    parts.forEach(part -> part.draw(batch));
+    drawOrder.forEach(drawable -> drawable.draw(batch));
   }
 
   @Override
@@ -177,6 +229,7 @@ public class RiggedEntity implements Entity {
   public Set<Texture> getTexturesToDispose() {
     Set<Texture> textures = new HashSet<>();
     parts.forEach(part -> textures.addAll(part.getTexturesToDispose()));
+    slots.values().forEach(slot -> textures.addAll(slot.getTexturesToDispose()));
     return textures;
   }
 
@@ -267,6 +320,78 @@ public class RiggedEntity implements Entity {
         .sorted(Comparator.comparingInt(BoneDefinition::getZ))
         .map(definition -> toBodyPart(definition, scale, bonesById, regionLoader))
         .toList();
+  }
+
+  private static Map<String, Slot> buildSlots(
+      RigDefinition rig,
+      float scale,
+      Map<String, Bone> bonesById,
+      Function<String, TextureRegion> regionLoader) {
+    Map<String, Slot> built = new LinkedHashMap<>();
+    if (rig.getSlots() == null) {
+      return built;
+    }
+    Map<String, BoneDefinition> definitionsById = new HashMap<>();
+    rig.getBones().forEach(definition -> definitionsById.put(definition.getId(), definition));
+
+    for (SlotDefinition slot : rig.getSlots()) {
+      BoneDefinition bone = definitionsById.get(slot.getBone());
+      if (bone == null) {
+        throw new IllegalArgumentException(
+            String.format("Slot %s references unknown bone %s", slot.getId(), slot.getBone()));
+      }
+      Map<String, BodyPart> variants = new HashMap<>();
+      slot.getVariants()
+          .forEach(
+              variant ->
+                  variants.put(
+                      variant.getId(),
+                      new BodyPart(
+                          slot.getId() + "/" + variant.getId(),
+                          bonesById.get(slot.getBone()),
+                          regionLoader.apply(variant.getPart()),
+                          slot.getZ(),
+                          (variant.getTrimX() - bone.getPivotX()) * scale,
+                          -(variant.getTrimY() + variant.getPartHeight() - bone.getPivotY())
+                              * scale,
+                          variant.getPartWidth() * scale,
+                          variant.getPartHeight() * scale)));
+      built.put(slot.getId(), new Slot(slot.getId(), slot.getZ(), variants));
+    }
+    return built;
+  }
+
+  private record Layer(int z, Drawable drawable) {}
+
+  /**
+   * Bone parts and slots by z; the sort is stable and parts come first, so on a tie a slot draws
+   * over its bone. A slot named after a bone (a hand) hides that bone's part while it shows.
+   */
+  private static List<Drawable> buildDrawOrder(List<BodyPart> parts, Map<String, Slot> slots) {
+    List<Layer> layers = new ArrayList<>();
+    for (BodyPart part : parts) {
+      Slot replacing = slots.get(part.getName());
+      Drawable drawable =
+          replacing == null
+              ? part
+              : new Drawable() {
+                @Override
+                public void draw(Batch batch) {
+                  if (!replacing.hasActive()) {
+                    part.draw(batch);
+                  }
+                }
+
+                @Override
+                public Set<Texture> getTexturesToDispose() {
+                  return part.getTexturesToDispose();
+                }
+              };
+      layers.add(new Layer(part.getZ(), drawable));
+    }
+    slots.values().forEach(slot -> layers.add(new Layer(slot.getZ(), slot)));
+    layers.sort(Comparator.comparingInt(Layer::z));
+    return layers.stream().map(Layer::drawable).toList();
   }
 
   private static BodyPart toBodyPart(

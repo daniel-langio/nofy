@@ -3,11 +3,15 @@
 // straight down), into assets-src/characters/<id>/{rig.json,parts/NN_<bone>.svg}.
 // Then run tools/build-character.sh <id> to rasterize.
 //
-//   node tools/character-kit/export.js [id...] [--body <bodyType>] [--outfit <outfit>] [--out <dir>]
+//   node tools/character-kit/export.js [id...] [--body <bodyType>] [--outfit <outfit>] [--out <dir>] [--slots]
 //
 // Without --body/--outfit a character keeps its own build and clothes. With either, the character
 // is built from wardrobe.json (body type, outfit; see wardrobe.js) into
 // assets-src/characters/<id>-<body>-<outfit>/ unless --out says otherwise.
+//
+// --slots takes the eyes, brows, mouth (and Bastien's mustache) off the head and the gestures off the
+// hands: each becomes a slot of variant images, listed under "slots" in rig.json and written to
+// slots/<slot>_<variant>.svg. The hand bones keep their relaxed hand as the base part.
 //
 // Geometry comes from kit.js (the prototype's own drawing code). Each limb segment is a straight
 // capsule from its pivot to its child's pivot, so parent and child overlap fully at any angle.
@@ -39,9 +43,37 @@ const BONES = [
   ['upperarm_near', 'torso'], ['forearm_near', 'upperarm_near'], ['hand_near', 'forearm_near'],
 ];
 
+// Variant ids of each face slot, in the order expressions.json first uses them.
+function faceVariants() {
+  const v = { eyes: [], brows: ['neutral'], mouth: [] };
+  for (const e of Object.values(exprs.expressions)) for (const k of Object.keys(v)) if (e[k] && !v[k].includes(e[k])) v[k].push(e[k]);
+  return v;
+}
+
+// The slot sprites of one character: the face layers of its head and one hand per gesture.
+// hands: { far: { at: wrist point, skin }, near: ... }. The mustache has one variant per mouth, as it follows the mouth.
+function slotSvgs(id, k, wrap, headT, COL, hands) {
+  const fv = faceVariants(), slots = [], files = {};
+  const add = (slot, bone, ids, draw) => {
+    slots.push({ id: slot, bone, variants: ids.map((v) => ({ id: v, part: `${slot}_${v}` })) });
+    for (const v of ids) files[`${slot}_${v}`] = wrap(draw(v));
+  };
+  const face = (slot, e) => `<g transform="${headT}">${k.headSVG({ look: 'ahead', slot, e }, 'front')}</g>`;
+  add('eyes', 'head', fv.eyes, (v) => face('eyes', { eyes: v }));
+  add('brows', 'head', fv.brows, (v) => face('brows', { brows: v }));
+  add('mouth', 'head', fv.mouth, (v) => face('mouth', { mouth: v }));
+  if (id === 'bastien') add('mustache', 'head', fv.mouth, (v) => face('mustache', { mouth: v }));
+  for (const side of ['far', 'near']) {
+    const h = hands[side];
+    add('hand_' + side, 'hand_' + side, Object.keys(gestures), (g) =>
+      `<g transform="translate(${W.f(h.at)})">${k.handSVG(g, 0, null).replaceAll(COL.skin, h.skin)}</g>`);
+  }
+  return { slots, files };
+}
+
 // Either flag selects the wardrobe builder, even when it names "own".
-function exportCharacter(id, { body, outfit, out } = {}) {
-  if (body !== undefined || outfit !== undefined) return exportVariant(id, body || 'own', outfit || 'own', out);
+function exportCharacter(id, { body, outfit, out, slots } = {}) {
+  if (body !== undefined || outfit !== undefined) return exportVariant(id, body || 'own', outfit || 'own', out, slots);
   const ch = catalog.characters[id];
   const b = ch.build;
   const COL = ch.colors;
@@ -100,8 +132,9 @@ function exportCharacter(id, { body, outfit, out } = {}) {
   const hdy = b.headDy || 0;
   const headT = `translate(${N[0]} ${N[1] + hdy}) scale(${b.head}) translate(${-N[0]} ${-N[1]})`;
   const face = { look: 'ahead', expr: 'calm' };
-  svg.head = `<g transform="${headT}">${headSVG(face, 'back')}${headSVG(face, 'front')}</g>`;
+  svg.head = `<g transform="${headT}">${headSVG(face, 'back')}${headSVG(slots ? { ...face, slot: 'base' } : face, 'front')}</g>`;
 
+  const hands = {};
   for (const [side, key] of [['far', 'armL'], ['near', 'armR']]) {
     const L = limbs[key];
     const far = side === 'far';
@@ -123,6 +156,7 @@ function exportCharacter(id, { body, outfit, out } = {}) {
     svg['forearm_' + side] = fore;
     svg['hand_' + side] =
       `<g transform="translate(${f(L.H)})">${handSVG('relaxed', 0, null).replaceAll(COL.skin, skin)}</g>`;
+    hands[side] = { at: L.H, skin };
   }
 
   // pivots, canvas space
@@ -137,11 +171,12 @@ function exportCharacter(id, { body, outfit, out } = {}) {
     P['foot_' + side] = [Lg.H[0], Lg.H[1] + SOLE_TO_ANKLE];
   }
 
-  return writeParts(id, ch.name, path.join(ROOT, 'assets-src/characters', id), svg, P, pt, wrap, out);
+  const sl = slots && slotSvgs(id, k, wrap, headT, COL, hands);
+  return writeParts(id, ch.name, path.join(ROOT, 'assets-src/characters', id), svg, P, pt, wrap, out, sl);
 }
 
 // Writes the 16 part SVGs and rig.json; returns the part svgs and the rig for tests.
-function writeParts(id, name, outDefault, svg, P, pt, wrap, out) {
+function writeParts(id, name, outDefault, svg, P, pt, wrap, out, sl) {
   const outDir = out || outDefault;
   fs.mkdirSync(path.join(outDir, 'parts'), { recursive: true });
   const rig = { canvas: [1024, 1024], png_scale: 2, note: `${name}: I-pose bind pose, exported by tools/character-kit/export.js.`, bones: {} };
@@ -152,15 +187,21 @@ function writeParts(id, name, outDefault, svg, P, pt, wrap, out) {
     fs.writeFileSync(path.join(outDir, 'parts', part + '.svg'), parts[bone]);
     rig.bones[bone] = { pivot: pt(P[bone]).map((v) => Math.round(v * 10) / 10), parent, part };
   });
+  fs.rmSync(path.join(outDir, 'slots'), { recursive: true, force: true });
+  if (sl) {
+    fs.mkdirSync(path.join(outDir, 'slots'), { recursive: true });
+    for (const [part, svgText] of Object.entries(sl.files)) fs.writeFileSync(path.join(outDir, 'slots', part + '.svg'), svgText);
+    rig.slots = sl.slots;
+  }
   fs.writeFileSync(path.join(outDir, 'rig.json'), JSON.stringify(rig, null, 2) + '\n');
   console.log('exported', path.relative(ROOT, outDir));
-  return { parts, rig };
+  return { parts, rig, slotFiles: sl && sl.files };
 }
 
 // A character built from a body type and an outfit of wardrobe.json. Limbs are straight capsules
 // as above; the far limbs use the shade palette, and collars live on the neck part so the neck
 // column never covers them.
-function exportVariant(id, bodyId, outfitId, out) {
+function exportVariant(id, bodyId, outfitId, out, slots) {
   const ch = catalog.characters[id], b = ch.build;
   const bodyType = wardrobe.bodyTypes[bodyId], o = wardrobe.outfits[outfitId];
   if (!bodyType) throw new Error(`unknown body type "${bodyId}": ${Object.keys(wardrobe.bodyTypes).join(', ')}`);
@@ -217,9 +258,10 @@ function exportVariant(id, bodyId, outfitId, out) {
   svg.neck = `<path d="M150 208 L150 182" ${ln(30, COL.skinS)}/>` + torso.collar;
   const headT = `translate(${N[0]} ${N[1] + (b.headDy || 0)}) scale(${b.head}) translate(${-N[0]} ${-N[1]})`;
   const face = { look: 'ahead', expr: 'calm' };
-  svg.head = `<g transform="${headT}">${k.headSVG(face, 'back')}${k.headSVG(face, 'front')}</g>`;
+  svg.head = `<g transform="${headT}">${k.headSVG(face, 'back')}${k.headSVG(slots ? { ...face, slot: 'base' } : face, 'front')}</g>`;
 
   const long = o.top ? o.sleeves === 'long' : ch.longSleeves;
+  const hands = {};
   for (const [side, key] of [['far', 'armL'], ['near', 'armR']]) {
     const L = limbs[key], far = side === 'far', P = far ? FAR : COL, r = L.r.r, x = L.S[0];
     const sleeve = o.jacket ? (far ? W.darken(o.jacket, 0.15) : o.jacket) : P.top;
@@ -239,6 +281,7 @@ function exportVariant(id, bodyId, outfitId, out) {
     svg['upperarm_' + side] = upper;
     svg['forearm_' + side] = fore;
     svg['hand_' + side] = `<g transform="translate(${f(L.H)})">${k.handSVG('relaxed', 0, null).replaceAll(COL.skin, P.skin)}</g>`;
+    hands[side] = { at: L.H, skin: P.skin };
   }
 
   const P = { pelvis: H0, torso: H0, neck: N, head: N };
@@ -249,7 +292,8 @@ function exportVariant(id, bodyId, outfitId, out) {
     P['foot_' + side] = [Lg.H[0], Lg.H[1] + SOLE_TO_ANKLE];
   }
   const name = `${ch.name}, ${bodyId} body, ${outfitId} outfit`;
-  return writeParts(id, name, path.join(ROOT, 'assets-src/characters', `${id}-${bodyId}-${outfitId}`), svg, P, pt, wrap, out);
+  const sl = slots && slotSvgs(id, k, wrap, headT, COL, hands);
+  return writeParts(id, name, path.join(ROOT, 'assets-src/characters', `${id}-${bodyId}-${outfitId}`), svg, P, pt, wrap, out, sl);
 }
 
 module.exports = { exportCharacter, catalog, wardrobe };
@@ -257,7 +301,8 @@ module.exports = { exportCharacter, catalog, wardrobe };
 if (require.main === module) {
   const args = process.argv.slice(2), opts = {}, ids = [];
   for (let i = 0; i < args.length; i++) {
-    if (args[i].startsWith('--')) opts[args[i].slice(2)] = args[++i];
+    if (args[i] === '--slots') opts.slots = true;
+    else if (args[i].startsWith('--')) opts[args[i].slice(2)] = args[++i];
     else ids.push(args[i]);
   }
   (ids.length ? ids : Object.keys(catalog.characters)).forEach((id) => exportCharacter(id, opts));

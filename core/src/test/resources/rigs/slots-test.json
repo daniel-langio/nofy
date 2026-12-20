@@ -1,0 +1,23 @@
+{
+  "id": "slots-test", "canvas": 1000,
+  "figureX": 0, "figureY": 0, "figureWidth": 100, "figureHeight": 200,
+  "bones": [
+    { "id": "head", "parent": null, "pivotX": 50, "pivotY": 100,
+      "part": "head.png", "trimX": 30, "trimY": 60, "partWidth": 40, "partHeight": 40, "z": 10 },
+    { "id": "hand_near", "parent": "head", "pivotX": 80, "pivotY": 120,
+      "part": "hand_relaxed.png", "trimX": 75, "trimY": 115, "partWidth": 10, "partHeight": 10, "z": 20 }
+  ],
+  "slots": [
+    { "id": "eyes", "bone": "head", "z": 11, "variants": [
+      { "id": "open", "part": "eyes_open.png", "trimX": 40, "trimY": 70, "partWidth": 20, "partHeight": 5 },
+      { "id": "wide", "part": "eyes_wide.png", "trimX": 40, "trimY": 69, "partWidth": 20, "partHeight": 7 } ] },
+    { "id": "mouth", "bone": "head", "z": 11, "variants": [
+      { "id": "smile", "part": "mouth_smile.png", "trimX": 45, "trimY": 85, "partWidth": 10, "partHeight": 4 },
+      { "id": "o", "part": "mouth_o.png", "trimX": 46, "trimY": 84, "partWidth": 8, "partHeight": 8 } ] },
+    { "id": "brows", "bone": "head", "z": 11, "variants": [
+      { "id": "neutral", "part": "brows_neutral.png", "trimX": 40, "trimY": 65, "partWidth": 20, "partHeight": 3 },
+      { "id": "up", "part": "brows_up.png", "trimX": 40, "trimY": 63, "partWidth": 20, "partHeight": 3 } ] },
+    { "id": "hand_near", "bone": "hand_near", "z": 20, "variants": [
+      { "id": "fist", "part": "hand_fist.png", "trimX": 75, "trimY": 115, "partWidth": 10, "partHeight": 10 } ] }
+  ]
+}

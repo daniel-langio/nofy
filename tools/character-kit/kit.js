@@ -8,6 +8,14 @@ const pose = {};
 const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
 const f=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
 const clone=o=>JSON.parse(JSON.stringify(o));
+// p.slot limits a head to one of its swappable layers ('eyes', 'brows', 'mouth', 'mustache') or to
+// everything else ('base'); without it the whole head is drawn.
+const on=(p,s)=>!p.slot||p.slot===s;
+// Brow ends as y values: outer left, inner left, inner right, outer right.
+const BRY={neutral:[121,118,117,119],up:[114,110,109,113],worried:[120,112,111,119],angry:[114,121,120,113],low:[123,122,121,122],skeptic:[121,118,109,112]};
+// Nori's and Eric's brows move by the same amounts as Bastien's, from their own resting shape.
+const brow=(m,dy1,dy2)=>`M${m[0]} ${m[1]+dy1} Q${m[2]} ${m[3]+(dy1+dy2)/2} ${m[4]} ${m[5]+dy2}`;
+const browsFor=(e,L,R)=>{const d=BRY[e.brows||'neutral'].map((v,i)=>v-BRY.neutral[i]);return brow(L,d[0],d[1])+' '+brow(R,d[2],d[3]);};
 const ln=(w,c)=>`fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
 function tube(S,E,A,w0,w1,w2,crease){
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],len=v=>Math.hypot(v[0],v[1])||1,unit=v=>{const l=len(v);return[v[0]/l,v[1]/l];};
@@ -111,11 +119,13 @@ function headBastien(p,part,gx,gy,e){
       <rect x="108" y="96" width="84" height="94" rx="32" fill="${COL.skin}"/>
       <path d="M108 132 Q110 158 128 166 Q150 172 172 166 Q190 158 192 132 Q170 146 150 146 Q130 146 108 132Z" fill="${COL.hair}" stroke="${COL.hair}" stroke-width="4" stroke-linejoin="round"/>
       <path d="M122 104 Q140 96 160 98" ${ln(4,'#FFFFFF')} opacity=".22"/><path d="M107 140 L101 140 M193 140 L199 140" ${ln(2.6,COL.glass)}/>`;
-  let o=`<circle cx="106" cy="146" r="10" fill="${COL.skin}"/><circle cx="194" cy="146" r="10" fill="${COL.skin}"/>`;
+  const base=on(p,'base');let o='';
+  if(base){o+=`<circle cx="106" cy="146" r="10" fill="${COL.skin}"/><circle cx="194" cy="146" r="10" fill="${COL.skin}"/>`;
   o+=`<rect x="108" y="96" width="84" height="94" rx="32" fill="${COL.skin}"/>`;
-  o+=`<ellipse cx="111" cy="140" rx="8" ry="15" transform="rotate(8 111 140)" fill="${COL.hair}"/><ellipse cx="189" cy="140" rx="8" ry="15" transform="rotate(-8 189 140)" fill="${COL.hair}"/>`;
+  o+=`<ellipse cx="111" cy="140" rx="8" ry="15" transform="rotate(8 111 140)" fill="${COL.hair}"/><ellipse cx="189" cy="140" rx="8" ry="15" transform="rotate(-8 189 140)" fill="${COL.hair}"/>`;}
   for(const[x,y]of[[131,142],[169,140]]){
-    o+=`<ellipse cx="${x-2}" cy="${y+13}" rx="8" ry="4.5" fill="${COL.blush}"/>`;
+    if(base)o+=`<ellipse cx="${x-2}" cy="${y+13}" rx="8" ry="4.5" fill="${COL.blush}"/>`;
+    if(on(p,'eyes')){
     if(e.eyes==='squeeze')o+=`<path d="M${x-6} ${y-2} Q${x} ${y+4} ${x+6} ${y-2}" ${ln(3.4,COL.eye)}/>`;
     else if(e.eyes==='happy')o+=`<path d="M${x-6} ${y+2} Q${x} ${y-5} ${x+6} ${y+2}" ${ln(3.4,COL.eye)}/>`;
     else if(e.eyes==='half')o+=`<path d="M${x-6+gx} ${y} L${x+6+gx} ${y}" ${ln(3.4,COL.eye)}/><path d="M${x-5+gx} ${y+1} Q${x+gx} ${y+5} ${x+5+gx} ${y+1}" fill="${COL.eye}"/>`;
@@ -123,13 +133,16 @@ function headBastien(p,part,gx,gy,e){
     else if(e.eyes==='wide')o+=`<circle cx="${x+gx}" cy="${y+gy}" r="6.6" fill="${COL.eye}"/><circle cx="${x+gx+2}" cy="${y+gy-2}" r="2" fill="#fff"/>`;
     else if(e.eyes==='down')o+=`<circle cx="${x+gx}" cy="${y+3}" r="4.6" fill="${COL.eye}"/>`;
     else o+=`<circle cx="${(x+gx).toFixed(1)}" cy="${(y+gy).toFixed(1)}" r="5" fill="${COL.eye}"/>`;
-    o+=`<circle cx="${x}" cy="${y}" r="12.5" fill="${COL.glass}" fill-opacity=".14" stroke="${COL.glass}" stroke-width="3.4"/>`;
+    }
+    if(base)o+=`<circle cx="${x}" cy="${y}" r="12.5" fill="${COL.glass}" fill-opacity=".14" stroke="${COL.glass}" stroke-width="3.4"/>`;
   }
-  o+=`<path d="M143 139 Q150 135 157 139" ${ln(3,COL.glass)}/>`;
-  const BR={neutral:[[119,121,141,118],[159,117,181,119]],up:[[119,114,141,110],[159,109,181,113]],worried:[[119,120,141,112],[159,111,181,119]],
-    angry:[[119,114,141,121],[159,120,181,113]],low:[[119,123,141,122],[159,121,181,122]],skeptic:[[119,121,141,118],[159,109,181,112]]}[e.brows||'neutral'];
-  o+=BR.map(([a,b,c,d])=>`<path d="M${a} ${b} Q${(a+c)/2} ${Math.min(b,d)-3} ${c} ${d}" ${ln(6.5,COL.hair)}/>`).join('');
-  o+=`<path d="M152 145 L150 160 Q146 163 141 159" ${ln(3.4,COL.skinS)}/>`;
+  if(base)o+=`<path d="M143 139 Q150 135 157 139" ${ln(3,COL.glass)}/>`;
+  if(on(p,'brows')){
+  const BR=BRY[e.brows||'neutral'],[a0,a1,a2,a3]=BR;
+  o+=[[119,a0,141,a1],[159,a2,181,a3]].map(([a,b,c,d])=>`<path d="M${a} ${b} Q${(a+c)/2} ${Math.min(b,d)-3} ${c} ${d}" ${ln(6.5,COL.hair)}/>`).join('');
+  }
+  if(base)o+=`<path d="M152 145 L150 160 Q146 163 141 159" ${ln(3.4,COL.skinS)}/>`;
+  if(on(p,'mouth')){
   if(e.mouth==='laugh'||e.mouth==='grin')o+=`<path d="M136 172 Q150 169 164 171 Q162 190 150 191 Q138 190 136 172Z" fill="${COL.lips}"/><ellipse cx="150" cy="185" rx="7" ry="3.5" fill="${COL.tongue}"/>`;
   else if(e.mouth==='pout'||e.mouth==='sip')o+=`<ellipse cx="149" cy="176" rx="5" ry="4" fill="${COL.lips}"/>`;
   else if(e.mouth==='o')o+=`<ellipse cx="150" cy="180" rx="5.5" ry="7" fill="${COL.lips}"/>`;
@@ -137,55 +150,64 @@ function headBastien(p,part,gx,gy,e){
   else if(e.mouth==='wobble')o+=`<path d="M140 179 Q145 175 150 179 Q155 183 160 179" ${ln(3,COL.lips)}/>`;
   else if(e.mouth==='flat')o+=`<path d="M142 178 L158 178" ${ln(3.2,COL.lips)}/>`;
   else o+=`<path d="M141 176 Q150 181 159 176" ${ln(3.2,COL.lips)}/>`;
+  }
   // the mustache carries the mouth's mood: it lifts for smiles and droops for frowns
   const md={laugh:-4,grin:-4,smile:-1,frown:3,wobble:2}[e.mouth]||0;
-  o+=`<path d="M130 ${169+md} Q133 160 150 163 Q167 160 170 ${169+md} Q163 175 150 171 Q137 175 130 ${169+md}Z" fill="${COL.hair}" stroke="${COL.hair}" stroke-width="5" stroke-linejoin="round"/>`;
+  if(on(p,'mustache'))o+=`<path d="M130 ${169+md} Q133 160 150 163 Q167 160 170 ${169+md} Q163 175 150 171 Q137 175 130 ${169+md}Z" fill="${COL.hair}" stroke="${COL.hair}" stroke-width="5" stroke-linejoin="round"/>`;
   // no hat: a bald top with a soft shine and a little wisp of hair
-  o+=`<path d="M128 104 Q140 98 154 99" ${ln(4,'#FFFFFF')} opacity=".22"/><path d="M146 97 Q150 88 158 90" ${ln(3,COL.hair)}/>`;
+  if(base)o+=`<path d="M128 104 Q140 98 154 99" ${ln(4,'#FFFFFF')} opacity=".22"/><path d="M146 97 Q150 88 158 90" ${ln(3,COL.hair)}/>`;
   return o;
 }
 function headEric(p,part,gx,gy,e){
   if(part==='back')return'';
-  let o=`<circle cx="104" cy="146" r="11" fill="${COL.skin}"/><circle cx="196" cy="146" r="11" fill="${COL.skin}"/>`;
-  o+=`<rect x="104" y="88" width="92" height="102" rx="46" fill="${COL.skin}"/>`;
+  const base=on(p,'base');let o='';
+  if(base){o+=`<circle cx="104" cy="146" r="11" fill="${COL.skin}"/><circle cx="196" cy="146" r="11" fill="${COL.skin}"/>`;
+  o+=`<rect x="104" y="88" width="92" height="102" rx="46" fill="${COL.skin}"/>`;}
   // curly hair: a cap of overlapping round curls with one springy curl on top
-  o+=[[118,104,15],[136,92,17],[158,89,17],[178,98,15],[190,114,10],[110,120,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${COL.hair}"/>`).join('');
-  o+=`<path d="M150 76 Q158 62 168 70 Q174 78 164 82" ${ln(5.5,COL.hair)}/><path d="M128 92 Q140 84 152 86" ${ln(3,'#5A3A8A')}/>`;
+  if(base){o+=[[118,104,15],[136,92,17],[158,89,17],[178,98,15],[190,114,10],[110,120,9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${COL.hair}"/>`).join('');
+  o+=`<path d="M150 76 Q158 62 168 70 Q174 78 164 82" ${ln(5.5,COL.hair)}/><path d="M128 92 Q140 84 152 86" ${ln(3,'#5A3A8A')}/>`;}
   for(const[x,y]of[[132,140],[168,138]]){
-    o+=`<circle cx="${x-2}" cy="${y+15}" r="8" fill="${COL.blush}" opacity=".55"/>`;
+    if(base)o+=`<circle cx="${x-2}" cy="${y+15}" r="8" fill="${COL.blush}" opacity=".55"/>`;
+    if(on(p,'eyes')){
     if(e.eyes==='squeeze')o+=`<path d="M${x-7} ${y-2} Q${x} ${y+5} ${x+7} ${y-2}" ${ln(3.6,COL.eye)}/>`;
     else if(e.eyes==='happy')o+=`<path d="M${x-7} ${y+2} Q${x} ${y-6} ${x+7} ${y+2}" ${ln(3.6,COL.eye)}/>`;
     else if(e.eyes==='half')o+=`<path d="M${x-7+gx} ${y} L${x+7+gx} ${y}" ${ln(3.6,COL.eye)}/>`;
     else o+=`<circle cx="${(x+gx).toFixed(1)}" cy="${(y+gy).toFixed(1)}" r="7" fill="${COL.eye}"/><circle cx="${(x+gx+2.4).toFixed(1)}" cy="${(y+gy-2.4).toFixed(1)}" r="2.3" fill="#fff"/>`;
+    }
   }
-  o+=`<path d="M126 124 Q132 121 138 123 M162 121 Q168 119 174 121" ${ln(4,COL.hair)}/>`;
-  o+=`<ellipse cx="150" cy="154" rx="4.5" ry="3.5" fill="${COL.skinS}"/>`;
-  if(e.mouth==='laugh'||e.mouth==='grin')o+=`<path d="M138 166 Q150 163 162 165 Q160 182 150 183 Q140 182 138 166Z" fill="${COL.lips}"/><ellipse cx="150" cy="177" rx="6" ry="3" fill="${COL.tongue}"/>`;
+  if(on(p,'brows'))o+=`<path d="${browsFor(e,[126,124,132,121,138,123],[162,121,168,119,174,121])}" ${ln(4,COL.hair)}/>`;
+  if(base)o+=`<ellipse cx="150" cy="154" rx="4.5" ry="3.5" fill="${COL.skinS}"/>`;
+  if(!on(p,'mouth'));
+  else if(e.mouth==='laugh'||e.mouth==='grin')o+=`<path d="M138 166 Q150 163 162 165 Q160 182 150 183 Q140 182 138 166Z" fill="${COL.lips}"/><ellipse cx="150" cy="177" rx="6" ry="3" fill="${COL.tongue}"/>`;
   else if(e.mouth==='pout'||e.mouth==='sip')o+=`<ellipse cx="150" cy="170" rx="4.5" ry="4" fill="${COL.lips}"/>`;
   else o+=`<path d="M141 167 Q150 175 159 167" ${ln(3.4,COL.lips)}/>`;
   return o;
 }
 function headSVG(p,part){
-  if(CHAR==='eric'){const[gx,gy]=LOOK[p.look]||[0,0];return headEric(p,part,gx,gy,EXPR[p.expr]||EXPR.calm);}
-  if(CHAR==='bastien'){const[gx,gy]=LOOK[p.look]||[0,0];return headBastien(p,part,gx,gy,EXPR[p.expr]||EXPR.calm);}
-  const[gx,gy]=LOOK[p.look]||[0,0],e=EXPR[p.expr]||EXPR.calm;
+  if(CHAR==='eric'){const[gx,gy]=LOOK[p.look]||[0,0];return headEric(p,part,gx,gy,p.e||EXPR[p.expr]||EXPR.calm);}
+  if(CHAR==='bastien'){const[gx,gy]=LOOK[p.look]||[0,0];return headBastien(p,part,gx,gy,p.e||EXPR[p.expr]||EXPR.calm);}
+  const[gx,gy]=LOOK[p.look]||[0,0],e=p.e||EXPR[p.expr]||EXPR.calm;
   if(part==='back')return`<path d="M96 132 Q94 80 150 74 Q206 78 206 132 L208 182 Q206 196 190 196 L112 196 Q96 196 95 182Z" fill="${COL.hair}"/>`;
-  let o=`<rect x="110" y="92" width="80" height="96" rx="26" fill="${COL.skin}"/>`;
+  const base=on(p,'base');let o='';
+  if(base)o+=`<rect x="110" y="92" width="80" height="96" rx="26" fill="${COL.skin}"/>`;
   for(const[x,y]of[[132,141],[168,139]]){
-    o+=`<ellipse cx="${x-3}" cy="${y+10}" rx="8" ry="4.5" fill="${COL.blush}"/>`;
+    if(base)o+=`<ellipse cx="${x-3}" cy="${y+10}" rx="8" ry="4.5" fill="${COL.blush}"/>`;
+    if(on(p,'eyes')){
     if(e.eyes==='squeeze')o+=`<path d="M${x-7} ${y-3} Q${x} ${y+4} ${x+7} ${y-3}" ${ln(3.6,COL.eye)}/>`;
     else if(e.eyes==='happy')o+=`<path d="M${x-6} ${y+2} Q${x} ${y-5} ${x+6} ${y+2}" ${ln(3.4,COL.eye)}/>`;
     else if(e.eyes==='half')o+=`<path d="M${x-6+gx} ${y} L${x+6+gx} ${y}" ${ln(3.4,COL.eye)}/>`;
     else o+=`<circle cx="${(x+gx).toFixed(1)}" cy="${(y+gy).toFixed(1)}" r="5.6" fill="${COL.eye}"/>`;
+    }
   }
-  o+=`<path d="M124 125 Q132 121 140 123 M160 121 Q168 118 176 120" ${ln(5.5,COL.hairS)}/>`;
-  o+=`<path d="M152 143 L150 158 Q146 161 141 157" ${ln(3.4,COL.skinS)}/>`;
-  if(e.mouth==='laugh')o+=`<path d="M134 160 Q150 156 166 159 Q165 186 150 188 Q135 186 134 160Z" fill="${COL.lips}"/><path d="M136 160 Q150 157 164 159 L163 165 Q150 163 137 166Z" fill="#fff"/><ellipse cx="150" cy="181" rx="8" ry="4" fill="${COL.tongue}"/>`;
+  if(on(p,'brows'))o+=`<path d="${browsFor(e,[124,125,132,121,140,123],[160,121,168,118,176,120])}" ${ln(5.5,COL.hairS)}/>`;
+  if(base)o+=`<path d="M152 143 L150 158 Q146 161 141 157" ${ln(3.4,COL.skinS)}/>`;
+  if(!on(p,'mouth'));
+  else if(e.mouth==='laugh')o+=`<path d="M134 160 Q150 156 166 159 Q165 186 150 188 Q135 186 134 160Z" fill="${COL.lips}"/><path d="M136 160 Q150 157 164 159 L163 165 Q150 163 137 166Z" fill="#fff"/><ellipse cx="150" cy="181" rx="8" ry="4" fill="${COL.tongue}"/>`;
   else if(e.mouth==='grin')o+=`<path d="M138 166 Q150 163 162 165 Q160 180 150 181 Q140 180 138 166Z" fill="${COL.lips}"/><ellipse cx="150" cy="176" rx="6" ry="3" fill="${COL.tongue}"/>`;
   else if(e.mouth==='pout')o+=`<ellipse cx="149" cy="170" rx="5.5" ry="4.5" fill="${COL.lips}"/>`;
   else if(e.mouth==='sip')o+=`<ellipse cx="146" cy="170" rx="4" ry="3.4" fill="${COL.lips}"/>`;
   else o+=`<path d="M141 167 Q150 164 159 166 Q158 174 150 175 Q142 174 141 167Z" fill="${COL.lips}"/>`;
-  o+=`<path d="M106 128 Q104 86 150 84 Q196 86 194 124 L188 124 Q184 110 172 110 L128 112 Q116 114 112 132Z" fill="${COL.hair}"/>`;
+  if(base)o+=`<path d="M106 128 Q104 86 150 84 Q196 86 194 124 L188 124 Q184 110 172 110 L128 112 Q116 114 112 132Z" fill="${COL.hair}"/>`;
   return o;
 }
 

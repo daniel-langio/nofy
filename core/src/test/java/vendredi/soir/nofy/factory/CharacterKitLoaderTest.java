@@ -21,7 +21,7 @@ class CharacterKitLoaderTest {
   void loadsEveryFile_andClipKeysReferenceExistingPoses() {
     CharacterKit kit = kit();
 
-    assertEquals(11, kit.getPoses().size(), "base + 10 named poses");
+    assertEquals(24, kit.getPoses().size(), "base + 23 named poses");
     assertEquals(3, kit.getCatalog().getCharacters().size());
     assertEquals(12, kit.getExpressions().getExpressions().size());
     assertEquals(9, kit.getGestures().size());
