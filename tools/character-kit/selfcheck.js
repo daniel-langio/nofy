@@ -63,6 +63,31 @@ for (const [body, outfit] of names) {
     }
   }
 }
+// Slots: every character exports its face layers and one hand per gesture, as round shapes, and the
+// head part no longer holds the face.
+const gestureCount = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '../../assets/data/character-kit/gestures.json'), 'utf8'))).length;
+for (const id of Object.keys(catalog.characters)) {
+  for (const opts of [{}, { body: 'hourglass', outfit: 'business' }]) {
+    const label = `${id} slots ${opts.body || 'own'}`, out = path.join(tmp, `slots-${id}-${opts.body || 'own'}`);
+    const { parts, rig, slotFiles } = exportCharacter(id, { ...opts, slots: true, out });
+    const full = exportCharacter(id, { ...opts, out: path.join(tmp, `full-${id}-${opts.body || 'own'}`) }).parts;
+    assert.deepStrictEqual(rig.slots.map((s) => s.id), ['eyes', 'brows', 'mouth', ...(id === 'bastien' ? ['mustache'] : []), 'hand_far', 'hand_near'], `${label}: slots`);
+    assert.strictEqual(Object.keys(parts).length, 16, `${label}: 16 parts`);
+    assert.notStrictEqual(parts.head, full.head, `${label}: head keeps its face`);
+    for (const slot of rig.slots) {
+      const want = { eyes: 7, brows: 6, mouth: 9, mustache: 9 }[slot.id] || gestureCount;
+      assert.strictEqual(slot.variants.length, want, `${label}: ${slot.id} variants`);
+      assert.ok(rig.bones[slot.bone], `${label}: ${slot.id} bone`);
+      for (const v of slot.variants) {
+        assert.ok(fs.existsSync(path.join(out, 'slots', v.part + '.svg')), `${label}: ${v.part} written`);
+        assert.deepStrictEqual(sharpCorners(slotFiles[v.part]), [], `${label}: sharp corner in ${v.part}`);
+      }
+      const distinct = new Set(slot.variants.map((v) => slotFiles[v.part])).size;
+      assert.ok(distinct >= { eyes: 3, brows: 6, mouth: 3, mustache: 5 }[slot.id] || distinct === gestureCount, `${label}: ${slot.id} variants look alike`);
+    }
+  }
+}
+
 fs.rmSync(tmp, { recursive: true });
 console.log = log;
-console.log(`ok: ${names.length} builds of nori`);
+console.log(`ok: ${names.length} builds of nori, slots of 3 characters`);
