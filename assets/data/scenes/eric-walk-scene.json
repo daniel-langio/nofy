@@ -1,0 +1,12 @@
+{
+  "id": "eric-walk-scene",
+  "entities": [
+    {
+      "entityDefinitionId": "eric-walker",
+      "instanceName": "Eric",
+      "x": 10,
+      "y": 100,
+      "initialActionId": "walk"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "walk",
+  "fps": 30,
+  "startFrame": 0,
+  "endFrame": 32,
+  "rigVersion": "humanoid-v3",
+  "keys": [
+    {
+      "frame": 0,
+      "pose": "walk-contact-a",
+      "ease": "linear"
+    },
+    {
+      "frame": 4,
+      "pose": "walk-down-a",
+      "ease": "linear"
+    },
+    {
+      "frame": 8,
+      "pose": "walk-pass-a",
+      "ease": "linear"
+    },
+    {
+      "frame": 12,
+      "pose": "walk-up-a",
+      "ease": "linear"
+    },
+    {
+      "frame": 16,
+      "pose": "walk-contact-b",
+      "ease": "linear"
+    },
+    {
+      "frame": 20,
+      "pose": "walk-down-b",
+      "ease": "linear"
+    },
+    {
+      "frame": 24,
+      "pose": "walk-pass-b",
+      "ease": "linear"
+    },
+    {
+      "frame": 28,
+      "pose": "walk-up-b",
+      "ease": "linear"
+    },
+    {
+      "frame": 32,
+      "pose": "walk-contact-a",
+      "ease": "linear"
+    }
+  ],
+  "tracks": {}
+}
