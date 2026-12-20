@@ -49,6 +49,9 @@ public class MovementSystem implements SimSystem {
       if (actor.kind() != ActorKind.PLAYER) {
         continue;
       }
+      if (actor.actionTicks() > 0) {
+        continue;
+      }
       boolean locked = inCutscene || state.dialogueByPlayerId().containsKey(actor.id());
       Actor updated = locked ? standing(actor) : moved(actor, moveByPlayerId.get(actor.id()));
       if (!updated.equals(actor)) {

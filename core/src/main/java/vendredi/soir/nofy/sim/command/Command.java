@@ -10,4 +10,9 @@ public sealed interface Command {
   record Interact(String playerId) implements Command {}
 
   record Choose(String playerId, int optionIndex) implements Command {}
+
+  record Jump(String playerId) implements Command {}
+
+  /** Pushes the nearest actor in front of the player. */
+  record Push(String playerId) implements Command {}
 }

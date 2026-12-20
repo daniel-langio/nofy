@@ -123,3 +123,7 @@ One file per cutscene, `assets/data/game/cutscenes/<id>.json`, loaded by `Cutsce
 Effects: `setFlag` (`name`, `value`), `addFlag` (`name`, `amount`), `raise` (`name`), `startCutscene` (`cutsceneId`, ignored while a cutscene plays).
 
 A step naming an unknown actor is skipped. A cutscene id with no definition ends at once. The cutscene is over after its last step, which raises `CutsceneEnded`.
+
+## Jump and push
+
+A free player sends `Jump` or `Push` and plays the `jump` (44 ticks) or `push` (30 ticks) clip, taking no other input until it ends. The push lands when the arms are fully extended (tick 10): the nearest actor within 30 units in front of the pusher, inside a 60 degree cone to each side, plays `pushed` (40 ticks) and is shoved 16 units away from the pusher. The host emits `Pushed(pusherId, targetId)`. Nothing starts during a cutscene, and an actor in a dialogue can neither act nor be pushed.

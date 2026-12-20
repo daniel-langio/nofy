@@ -6,6 +6,8 @@ import java.util.List;
 public sealed interface Event {
   record Interacted(String playerId, String actorId) implements Event {}
 
+  record Pushed(String pusherId, String targetId) implements Event {}
+
   record FlagChanged(String name, int value) implements Event {}
 
   record Raised(String name) implements Event {}

@@ -26,7 +26,9 @@ class WireCodecTest {
             .kind(ActorKind.PLAYER)
             .position(new Vec2(12.5f, -3.25f))
             .facing(Facing.LEFT)
-            .action("walk")
+            .action("pushed")
+            .actionTicks(17)
+            .drift(new Vec2(1.6f, 0f))
             .build();
     Actor npc =
         Actor.builder()
@@ -51,6 +53,7 @@ class WireCodecTest {
         new Event.Interacted("player-1", "eric"),
         new Event.FlagChanged("coins", -7),
         new Event.Raised("bell"),
+        new Event.Pushed("player-1", "eric"),
         new Event.Said("player-1", "eric", "Hello \"friend\"\n", List.of("Hi", "Bye")),
         new Event.Said(null, "eric", "Everyone hears this", List.of()),
         new Event.DialogueEnded("player-1", "eric-hello"),
@@ -62,7 +65,9 @@ class WireCodecTest {
     return List.of(
         new Command.Move("player-1", 0.5f, -1f),
         new Command.Interact("player-2"),
-        new Command.Choose("player-1", 2));
+        new Command.Choose("player-1", 2),
+        new Command.Jump("player-1"),
+        new Command.Push("player-2"));
   }
 
   private void assertRoundTrip(Message message) {
@@ -106,7 +111,7 @@ class WireCodecTest {
             "{\"type\":\"nope\"}",
             "{\"type\":\"hello\"}",
             "{\"type\":\"command\",\"command\":{\"type\":\"move\",\"playerId\":\"p\",\"dx\":\"x\",\"dy\":0}}",
-            "{\"type\":\"command\",\"command\":{\"type\":\"jump\",\"playerId\":\"p\"}}",
+            "{\"type\":\"command\",\"command\":{\"type\":\"teleport\",\"playerId\":\"p\"}}",
             "{\"type\":\"snapshot\",\"tick\":1,\"state\":{},\"events\":[]}")) {
       assertThrows(ProtocolException.class, () -> codec.decode(frame), frame);
     }

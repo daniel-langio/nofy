@@ -123,6 +123,10 @@ public class WireCodec {
       json.set("dy", move.dy());
     } else if (command instanceof Command.Interact) {
       json.set("type", "interact");
+    } else if (command instanceof Command.Jump) {
+      json.set("type", "jump");
+    } else if (command instanceof Command.Push) {
+      json.set("type", "push");
     } else if (command instanceof Command.Choose choose) {
       json.set("type", "choose");
       json.set("optionIndex", choose.optionIndex());
@@ -135,6 +139,8 @@ public class WireCodec {
     return switch (type) {
       case "move" -> new Command.Move(playerId, json.getFloat("dx"), json.getFloat("dy"));
       case "interact" -> new Command.Interact(playerId);
+      case "jump" -> new Command.Jump(playerId);
+      case "push" -> new Command.Push(playerId);
       case "choose" -> new Command.Choose(playerId, json.getInt("optionIndex"));
       default -> throw new ProtocolException("unknown command type " + type);
     };
@@ -145,6 +151,10 @@ public class WireCodec {
       json.set("type", "interacted");
       json.set("playerId", interacted.playerId());
       json.set("actorId", interacted.actorId());
+    } else if (event instanceof Event.Pushed pushed) {
+      json.set("type", "pushed");
+      json.set("pusherId", pushed.pusherId());
+      json.set("targetId", pushed.targetId());
     } else if (event instanceof Event.FlagChanged flagChanged) {
       json.set("type", "flagChanged");
       json.set("name", flagChanged.name());
@@ -180,6 +190,7 @@ public class WireCodec {
     return switch (type) {
       case "interacted" ->
           new Event.Interacted(json.getString("playerId"), json.getString("actorId"));
+      case "pushed" -> new Event.Pushed(json.getString("pusherId"), json.getString("targetId"));
       case "flagChanged" -> new Event.FlagChanged(json.getString("name"), json.getInt("value"));
       case "raised" -> new Event.Raised(json.getString("name"));
       case "said" -> {
@@ -213,6 +224,9 @@ public class WireCodec {
       json.set("facing", actor.facing().name());
       setIfPresent(json, "action", actor.action());
       setIfPresent(json, "dialogueId", actor.dialogueId());
+      json.set("actionTicks", actor.actionTicks());
+      json.set("driftX", actor.drift().x());
+      json.set("driftY", actor.drift().y());
       json.pop();
     }
     json.pop();
@@ -252,6 +266,8 @@ public class WireCodec {
               .facing(Facing.valueOf(actor.getString("facing")))
               .action(actor.getString("action", null))
               .dialogueId(actor.getString("dialogueId", null))
+              .actionTicks(actor.getInt("actionTicks", 0))
+              .drift(new Vec2(actor.getFloat("driftX", 0f), actor.getFloat("driftY", 0f)))
               .build();
       actors.put(read.id(), read);
     }
