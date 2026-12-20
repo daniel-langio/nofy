@@ -1,0 +1,34 @@
+{
+  "id": "pushed",
+  "fps": 30,
+  "startFrame": 0,
+  "endFrame": 40,
+  "rigVersion": "humanoid-v3",
+  "keys": [
+    {
+      "frame": 0,
+      "pose": "stand",
+      "ease": "inOut"
+    },
+    {
+      "frame": 5,
+      "pose": "pushed-stagger",
+      "ease": "out"
+    },
+    {
+      "frame": 16,
+      "pose": "pushed-stagger",
+      "ease": "hold"
+    },
+    {
+      "frame": 28,
+      "pose": "pushed-recover",
+      "ease": "inOut"
+    },
+    {
+      "frame": 40,
+      "pose": "stand",
+      "ease": "inOut"
+    }
+  ]
+}
