@@ -16,9 +16,12 @@ import vendredi.soir.nofy.factory.EntityDefinitionLoader;
 import vendredi.soir.nofy.factory.RigLoader;
 import vendredi.soir.nofy.factory.SceneLoader;
 import vendredi.soir.nofy.game.Game;
+import vendredi.soir.nofy.lwjgl3.demo.DemoHelp;
 
 /** The cast showing faces and hands: Left/Right change the expression, Up/Down the gesture. */
 public class SlotsDemo extends Game {
+  private DemoHelp help;
+
   /** Fraction of the 200-unit world that stays in view, so the three characters fill the window. */
   private static final float ZOOM = 0.4f;
 
@@ -34,6 +37,11 @@ public class SlotsDemo extends Game {
 
   @Override
   public void init() {
+    help =
+        new DemoHelp(
+            "./gradlew lwjgl3:runSlots",
+            "Faces and hands drawn from rig slots",
+            "Left/Right: expression   Up/Down: hand gesture");
     Map<String, ActionDefinition> actions = ActionLoader.loadAll("data/actions");
     Map<String, EntityDefinition> entityDefinitions =
         EntityDefinitionLoader.loadAll("data/entities");
@@ -86,5 +94,17 @@ public class SlotsDemo extends Game {
             + ", gesture "
             + gestures.get(gesture)
             + " (arrows)");
+  }
+
+  @Override
+  public void draw() {
+    super.draw();
+    help.draw();
+  }
+
+  @Override
+  public void dispose() {
+    help.dispose();
+    super.dispose();
   }
 }

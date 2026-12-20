@@ -11,7 +11,7 @@ public class SlotsLauncher {
     if (StartupHelper.startNewJvmIfRequired()) return;
 
     Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
-    configuration.setTitle("Nofy - slots preview (1-0 poses, H clip, F flip)");
+    configuration.setTitle("Nofy - slots preview");
     configuration.useVsync(true);
     configuration.setWindowedMode(1000, 1000);
 

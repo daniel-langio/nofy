@@ -13,6 +13,7 @@ import vendredi.soir.nofy.factory.EntityDefinitionLoader;
 import vendredi.soir.nofy.factory.RigLoader;
 import vendredi.soir.nofy.factory.SceneLoader;
 import vendredi.soir.nofy.game.Game;
+import vendredi.soir.nofy.lwjgl3.demo.DemoHelp;
 
 /**
  * Arnold walking under keyboard control: left/right arrows or A/D, and he faces the way he is
@@ -23,6 +24,8 @@ import vendredi.soir.nofy.game.Game;
  * sit behind.
  */
 public class ArnoldWalkDemo extends Game {
+  private DemoHelp help;
+
   private static final String ACTIONS_DIR = "data/actions";
   private static final String ENTITIES_DIR = "data/entities";
   private static final String RIGS_DIR = "data/rigs";
@@ -55,6 +58,9 @@ public class ArnoldWalkDemo extends Game {
 
   @Override
   public void init() {
+    help =
+        new DemoHelp(
+            "./gradlew lwjgl3:runArnoldWalk", "Clip-driven walk cycle", "Left/Right or A/D: walk");
     Map<String, ActionDefinition> actions = ActionLoader.loadAll(ACTIONS_DIR);
     Map<String, EntityDefinition> entityDefinitions = EntityDefinitionLoader.loadAll(ENTITIES_DIR);
     Map<String, RigDefinition> rigs = RigLoader.loadAll(RIGS_DIR);
@@ -95,5 +101,17 @@ public class ArnoldWalkDemo extends Game {
       return 0;
     }
     return left ? -1 : 1;
+  }
+
+  @Override
+  public void draw() {
+    super.draw();
+    help.draw();
+  }
+
+  @Override
+  public void dispose() {
+    help.dispose();
+    super.dispose();
   }
 }
