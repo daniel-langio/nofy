@@ -27,4 +27,7 @@ public class RigDefinition {
   private float figureWidth;
   private float figureHeight;
   private List<BoneDefinition> bones;
+
+  /** Optional; rigs without slots draw each bone's own part only. */
+  private List<SlotDefinition> slots;
 }

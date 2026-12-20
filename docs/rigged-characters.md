@@ -113,7 +113,7 @@ and a clip format. Everything is data under `assets/data/character-kit/`:
 | `characters.json` | per-character build and palette, bind-rig constants, seats, `canvasScale` |
 | `poses/<id>.json` | `base` plus 10 named poses (`stand`, `think`, `sit`, `lean`, `walk`, `laugh`, `crouch`, `wave`, `glide`, `jump`) |
 | `clips/<id>.json` | clips, e.g. `hop-and-wave` |
-| `gestures.json`, `expressions.json` | hands and faces; exported as slots with `--slots` (see below) |
+| `gestures.json`, `expressions.json` | hands and faces; drawn through slots, exported with `--slots` (see [Exporting slots](#exporting-slots) and [Slots at runtime](#slots-at-runtime)) |
 | `golden/resolved-poses.json` | the prototype's own resolved output, used as test fixtures |
 
 An entity opts in with `"characterId": "nori"` next to its `rigId`. An action whose id matches a clip
@@ -123,7 +123,7 @@ Art is exported, not drawn by hand: `node tools/character-kit/export.js` writes 
 parts (I-pose, every limb a straight capsule between its pivots) to `assets-src/characters/<id>/`,
 then `tools/build-character.sh <id>` rasterizes them.
 
-### Slots: faces and hands
+### Exporting slots
 
 `--slots` takes the eyes, brows and mouth (and Bastien's mustache) off the head part and exports each as a
 set of variant images; the hands get one variant per gesture. The bones keep their parts (the head without
@@ -231,6 +231,37 @@ targets, floating or sinking feet, seat contact) and is tested on every pose and
 
 Known limits of rigid parts: no knee rounding or creases, no foreshortening, no finger posing, the
 shoe cannot flip for a backward knee, and arm/leg layering is fixed by `z`.
+
+## Slots at runtime
+
+A rig file may carry an optional top-level `slots` array. A slot is a set of interchangeable parts
+pinned to one bone, of which one is drawn:
+
+```json
+"slots": [
+  { "id": "mouth", "bone": "head", "z": 11, "variants": [
+    { "id": "grin", "part": "parts/mouth_grin.png",
+      "trimX": 45, "trimY": 85, "partWidth": 10, "partHeight": 4 } ] }
+]
+```
+
+A variant is placed exactly like a bone's own part (`trimX/Y`, `partWidth/Height` against the
+bone's pivot); `z` is the slot's draw order among the bone parts. Rigs without `slots` draw as
+before.
+
+| Slot id | Bone | Variant ids | Chosen by |
+|---|---|---|---|
+| `eyes`, `brows`, `mouth` | `head` | the names `expressions.json` uses | `setExpression` |
+| `mustache` | `head` | mouth names | follows the expression's mouth |
+| `hand_near`, `hand_far` | the bone of the same id | gesture names of `gestures.json` | `setGesture` |
+
+`RiggedEntity.setExpressions(expressionSet)` hands over the table and shows `calm`;
+`setExpression("surprised")` then selects each face slot's variant from the expression (brows
+default to `neutral`). `setGesture("near" | "far", "fist")` swaps a hand; a hand slot hides the
+bone's own part (the `relaxed` gesture) while a variant is active, and hands start on `relaxed`.
+A missing slot or variant leaves that slot empty, so the base art shows. An unknown expression
+name or hand throws. Poses and clips cannot set slots yet, and the sim does not carry an
+expression.
 
 ## Not here yet
 
