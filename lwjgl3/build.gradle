@@ -34,10 +34,17 @@ dependencies {
   implementation project(':core')
   implementation "org.jcodec:jcodec-javase:0.2.5"
 
+  testImplementation "org.junit.jupiter:junit-jupiter:5.10.2"
+  testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
 
     }
+}
+
+test {
+  useJUnitPlatform()
 }
 
 def os = System.properties['os.name'].toLowerCase()
@@ -71,6 +78,15 @@ tasks.register('runArnold', JavaExec) {
 tasks.register('runCast', JavaExec) {
   group = 'application'
   mainClass.set('vendredi.soir.nofy.lwjgl3.demo.cast.CastLauncher')
+  classpath = sourceSets.test.runtimeClasspath
+  workingDir = rootProject.file('assets').path
+  if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
+}
+
+tasks.register('runCoop', JavaExec) {
+  group = 'application'
+  mainClass.set('vendredi.soir.nofy.lwjgl3.demo.coop.CoopLauncher')
+  if (project.hasProperty('coopArgs')) args = project.property('coopArgs').split(' ')
   classpath = sourceSets.test.runtimeClasspath
   workingDir = rootProject.file('assets').path
   if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"

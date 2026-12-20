@@ -18,3 +18,12 @@ Interactive previews live under `lwjgl3/src/test/java/.../lwjgl3/demo/<scenario>
 4. A `runX` `JavaExec` task in `lwjgl3/build.gradle` (`classpath = sourceSets.test.runtimeClasspath`), copy an existing one.
 
 The default demo (`./gradlew lwjgl3:run`, no `run` prefix task name) is `MyGame`, loading `assets/data/scenes/demo.json` — kept as the "normal" entry point, not a scenario preview.
+
+## Co-op
+
+| demo | task | scene |
+|---|---|---|
+| coop | `./gradlew lwjgl3:runCoop` | hosts an online game on port 7777 and plays it through a local client |
+| coop (join) | `./gradlew lwjgl3:runCoop -PcoopArgs=HOST:7777` | joins a host over TCP |
+
+Controls: WASD or arrows walk, Space jumps, F pushes the nearest actor in front, E talks to Eric and advances a line, 1-9 picks an answer. Wave back at Eric and his celebration cutscene plays for everyone.
