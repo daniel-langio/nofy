@@ -13,6 +13,7 @@ import vendredi.soir.nofy.data.ExpressionSet;
 import vendredi.soir.nofy.data.GestureDefinition;
 import vendredi.soir.nofy.data.PoseDefinition;
 import vendredi.soir.nofy.data.RigManifest;
+import vendredi.soir.nofy.data.wardrobe.Wardrobe;
 
 public final class CharacterKitLoader {
   private static final String DIR = "data/character-kit";
@@ -61,7 +62,8 @@ public final class CharacterKitLoader {
         poses,
         clips,
         gestures,
-        json.fromJson(ExpressionSet.class, file.apply(prefix + "expressions.json")));
+        json.fromJson(ExpressionSet.class, file.apply(prefix + "expressions.json")),
+        json.fromJson(Wardrobe.class, file.apply(prefix + "wardrobe.json")));
   }
 
   private static String[] listed(String sub) {

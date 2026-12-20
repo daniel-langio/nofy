@@ -26,6 +26,10 @@ class CharacterKitLoaderTest {
     assertEquals(12, kit.getExpressions().getExpressions().size());
     assertEquals(9, kit.getGestures().size());
     assertNotNull(kit.getManifest().getLimbs().get("legL"));
+    assertEquals(13, kit.getWardrobe().getBodyTypes().size());
+    assertEquals(7, kit.getWardrobe().getOutfits().size());
+    assertEquals(
+        kit.getCatalog().getCharacters().keySet(), kit.getWardrobe().getCharacterBodies().keySet());
 
     assertTrue(kit.getClips().containsKey("hop-and-wave"));
     for (ClipDefinition clip : kit.getClips().values()) {
