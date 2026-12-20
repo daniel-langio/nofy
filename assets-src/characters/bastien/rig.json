@@ -134,5 +134,239 @@
       "parent": "forearm_near",
       "part": "16_hand_near"
     }
-  }
+  },
+  "slots": [
+    {
+      "id": "eyes",
+      "bone": "head",
+      "variants": [
+        {
+          "id": "squeeze",
+          "part": "eyes_squeeze"
+        },
+        {
+          "id": "open",
+          "part": "eyes_open"
+        },
+        {
+          "id": "happy",
+          "part": "eyes_happy"
+        },
+        {
+          "id": "half",
+          "part": "eyes_half"
+        },
+        {
+          "id": "wide",
+          "part": "eyes_wide"
+        },
+        {
+          "id": "closed",
+          "part": "eyes_closed"
+        },
+        {
+          "id": "down",
+          "part": "eyes_down"
+        }
+      ]
+    },
+    {
+      "id": "brows",
+      "bone": "head",
+      "variants": [
+        {
+          "id": "neutral",
+          "part": "brows_neutral"
+        },
+        {
+          "id": "up",
+          "part": "brows_up"
+        },
+        {
+          "id": "worried",
+          "part": "brows_worried"
+        },
+        {
+          "id": "angry",
+          "part": "brows_angry"
+        },
+        {
+          "id": "low",
+          "part": "brows_low"
+        },
+        {
+          "id": "skeptic",
+          "part": "brows_skeptic"
+        }
+      ]
+    },
+    {
+      "id": "mouth",
+      "bone": "head",
+      "variants": [
+        {
+          "id": "laugh",
+          "part": "mouth_laugh"
+        },
+        {
+          "id": "smile",
+          "part": "mouth_smile"
+        },
+        {
+          "id": "grin",
+          "part": "mouth_grin"
+        },
+        {
+          "id": "pout",
+          "part": "mouth_pout"
+        },
+        {
+          "id": "sip",
+          "part": "mouth_sip"
+        },
+        {
+          "id": "o",
+          "part": "mouth_o"
+        },
+        {
+          "id": "wobble",
+          "part": "mouth_wobble"
+        },
+        {
+          "id": "frown",
+          "part": "mouth_frown"
+        },
+        {
+          "id": "flat",
+          "part": "mouth_flat"
+        }
+      ]
+    },
+    {
+      "id": "mustache",
+      "bone": "head",
+      "variants": [
+        {
+          "id": "laugh",
+          "part": "mustache_laugh"
+        },
+        {
+          "id": "smile",
+          "part": "mustache_smile"
+        },
+        {
+          "id": "grin",
+          "part": "mustache_grin"
+        },
+        {
+          "id": "pout",
+          "part": "mustache_pout"
+        },
+        {
+          "id": "sip",
+          "part": "mustache_sip"
+        },
+        {
+          "id": "o",
+          "part": "mustache_o"
+        },
+        {
+          "id": "wobble",
+          "part": "mustache_wobble"
+        },
+        {
+          "id": "frown",
+          "part": "mustache_frown"
+        },
+        {
+          "id": "flat",
+          "part": "mustache_flat"
+        }
+      ]
+    },
+    {
+      "id": "hand_far",
+      "bone": "hand_far",
+      "variants": [
+        {
+          "id": "relaxed",
+          "part": "hand_far_relaxed"
+        },
+        {
+          "id": "open",
+          "part": "hand_far_open"
+        },
+        {
+          "id": "fist",
+          "part": "hand_far_fist"
+        },
+        {
+          "id": "point",
+          "part": "hand_far_point"
+        },
+        {
+          "id": "peace",
+          "part": "hand_far_peace"
+        },
+        {
+          "id": "thumbsup",
+          "part": "hand_far_thumbsup"
+        },
+        {
+          "id": "claw",
+          "part": "hand_far_claw"
+        },
+        {
+          "id": "pinch",
+          "part": "hand_far_pinch"
+        },
+        {
+          "id": "wave",
+          "part": "hand_far_wave"
+        }
+      ]
+    },
+    {
+      "id": "hand_near",
+      "bone": "hand_near",
+      "variants": [
+        {
+          "id": "relaxed",
+          "part": "hand_near_relaxed"
+        },
+        {
+          "id": "open",
+          "part": "hand_near_open"
+        },
+        {
+          "id": "fist",
+          "part": "hand_near_fist"
+        },
+        {
+          "id": "point",
+          "part": "hand_near_point"
+        },
+        {
+          "id": "peace",
+          "part": "hand_near_peace"
+        },
+        {
+          "id": "thumbsup",
+          "part": "hand_near_thumbsup"
+        },
+        {
+          "id": "claw",
+          "part": "hand_near_claw"
+        },
+        {
+          "id": "pinch",
+          "part": "hand_near_pinch"
+        },
+        {
+          "id": "wave",
+          "part": "hand_near_wave"
+        }
+      ]
+    }
+  ]
 }

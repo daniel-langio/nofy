@@ -11,6 +11,7 @@ import vendredi.soir.nofy.factory.EntityDefinitionLoader;
 import vendredi.soir.nofy.factory.RigLoader;
 import vendredi.soir.nofy.factory.SceneLoader;
 import vendredi.soir.nofy.game.Game;
+import vendredi.soir.nofy.lwjgl3.demo.DemoHelp;
 
 /**
  * Interactive preview of Arnold, the first rig-based character: sixteen parts assembled from a bone
@@ -19,6 +20,8 @@ import vendredi.soir.nofy.game.Game;
  * <p>At rest he stands in the rig's bind pose, which should match the kit's own preview render.
  */
 public class ArnoldDemo extends Game {
+  private DemoHelp help;
+
   private static final String ACTIONS_DIR = "data/actions";
   private static final String ENTITIES_DIR = "data/entities";
   private static final String RIGS_DIR = "data/rigs";
@@ -35,6 +38,11 @@ public class ArnoldDemo extends Game {
 
   @Override
   public void init() {
+    help =
+        new DemoHelp(
+            "./gradlew lwjgl3:runArnold",
+            "Rig-based character in its bind pose",
+            "No keys: the arm swings on its own");
     Map<String, ActionDefinition> actions = ActionLoader.loadAll(ACTIONS_DIR);
     Map<String, EntityDefinition> entityDefinitions = EntityDefinitionLoader.loadAll(ENTITIES_DIR);
     Map<String, RigDefinition> rigs = RigLoader.loadAll(RIGS_DIR);
@@ -57,5 +65,17 @@ public class ArnoldDemo extends Game {
     arnold.setBoneRotation(
         "upperarm_near", MathUtils.sin((float) upTime * SWING_SPEED) * SWING_DEGREES);
     super.logic();
+  }
+
+  @Override
+  public void draw() {
+    super.draw();
+    help.draw();
+  }
+
+  @Override
+  public void dispose() {
+    help.dispose();
+    super.dispose();
   }
 }

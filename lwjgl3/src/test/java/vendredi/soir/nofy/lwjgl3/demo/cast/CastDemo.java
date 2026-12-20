@@ -13,12 +13,15 @@ import vendredi.soir.nofy.factory.EntityDefinitionLoader;
 import vendredi.soir.nofy.factory.RigLoader;
 import vendredi.soir.nofy.factory.SceneLoader;
 import vendredi.soir.nofy.game.Game;
+import vendredi.soir.nofy.lwjgl3.demo.DemoHelp;
 
 /**
  * Nori, Bastien and Eric side by side. Keys 1-0 hold a library pose, H plays the hop-and-wave clip,
  * and F turns them to face the other way.
  */
 public class CastDemo extends Game {
+  private DemoHelp help;
+
   private static final String SCENE_FILE = "data/scenes/cast-scene.json";
 
   /** Key order matches the pose studio: 1 = first pose ... 0 = tenth. */
@@ -39,6 +42,11 @@ public class CastDemo extends Game {
 
   @Override
   public void init() {
+    help =
+        new DemoHelp(
+            "./gradlew lwjgl3:runCast",
+            "Nori, Bastien and Eric from the character kit",
+            "1-0: hold a pose   H: hop-and-wave clip   F: flip facing");
     Map<String, ActionDefinition> actions = ActionLoader.loadAll("data/actions");
     Map<String, EntityDefinition> entityDefinitions =
         EntityDefinitionLoader.loadAll("data/entities");
@@ -68,5 +76,17 @@ public class CastDemo extends Game {
       cast.forEach(c -> c.getClipAnimator().setMirrored(facingRight));
     }
     super.logic();
+  }
+
+  @Override
+  public void draw() {
+    super.draw();
+    help.draw();
+  }
+
+  @Override
+  public void dispose() {
+    help.dispose();
+    super.dispose();
   }
 }

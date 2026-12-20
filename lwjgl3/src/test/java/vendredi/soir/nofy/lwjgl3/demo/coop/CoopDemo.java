@@ -17,6 +17,7 @@ import vendredi.soir.nofy.factory.EntityDefinitionLoader;
 import vendredi.soir.nofy.factory.RigLoader;
 import vendredi.soir.nofy.factory.SceneLoader;
 import vendredi.soir.nofy.game.Game;
+import vendredi.soir.nofy.lwjgl3.demo.DemoHelp;
 import vendredi.soir.nofy.lwjgl3.net.TcpHostListener;
 import vendredi.soir.nofy.lwjgl3.net.TcpTransport;
 import vendredi.soir.nofy.sim.CoopGameFactory;
@@ -35,6 +36,8 @@ import vendredi.soir.nofy.sim.system.Simulation;
  * front, E talks to an NPC and advances a line, 1-9 picks an answer.
  */
 public class CoopDemo extends Game {
+  private DemoHelp help;
+
   /** Set by the launcher before the game is built: join "host:port", or host on port. */
   static String joinAddress;
 
@@ -66,6 +69,12 @@ public class CoopDemo extends Game {
 
   @Override
   public void init() {
+    help =
+        new DemoHelp(
+            "./gradlew lwjgl3:runCoop",
+            "Online co-op: host-authoritative sim, dialogue, cutscene, jump and push",
+            "WASD/arrows: move   Space: jump   F: push   E: talk to Eric   1-9: choose an answer",
+            "Join a host: ./gradlew lwjgl3:runCoop -PcoopArgs=HOST:7777");
     Map<String, ActionDefinition> actions = ActionLoader.loadAll("data/actions");
     Map<String, EntityDefinition> entityDefinitions =
         EntityDefinitionLoader.loadAll("data/entities");
@@ -179,6 +188,7 @@ public class CoopDemo extends Game {
   @Override
   public void draw() {
     super.draw();
+    help.draw();
     if (line.isEmpty()) {
       return;
     }
@@ -194,6 +204,7 @@ public class CoopDemo extends Game {
       listener.close();
     }
     font.dispose();
+    help.dispose();
     super.dispose();
   }
 }
