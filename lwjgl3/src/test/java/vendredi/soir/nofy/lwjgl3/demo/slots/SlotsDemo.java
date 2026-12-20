@@ -2,6 +2,7 @@ package vendredi.soir.nofy.lwjgl3.demo.slots;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,9 @@ import vendredi.soir.nofy.game.Game;
 
 /** The cast showing faces and hands: Left/Right change the expression, Up/Down the gesture. */
 public class SlotsDemo extends Game {
+  /** Fraction of the 200-unit world that stays in view, so the three characters fill the window. */
+  private static final float ZOOM = 0.4f;
+
   private List<RiggedEntity> cast;
   private List<String> expressions;
   private List<String> gestures;
@@ -34,7 +38,7 @@ public class SlotsDemo extends Game {
     Map<String, EntityDefinition> entityDefinitions =
         EntityDefinitionLoader.loadAll("data/entities");
     Map<String, RigDefinition> rigs = RigLoader.loadAll("data/rigs");
-    SceneLoader.populate(world, "data/scenes/cast-scene.json", entityDefinitions, rigs, actions);
+    SceneLoader.populate(world, "data/scenes/slots-scene.json", entityDefinitions, rigs, actions);
 
     cast =
         world.getEntities().stream()
@@ -62,6 +66,10 @@ public class SlotsDemo extends Game {
         || Gdx.input.isKeyJustPressed(Keys.DOWN)) {
       show();
     }
+    OrthographicCamera camera = (OrthographicCamera) viewport.getCamera();
+    camera.position.set(90, 82, 0);
+    camera.zoom = ZOOM;
+    camera.update();
     super.logic();
   }
 
