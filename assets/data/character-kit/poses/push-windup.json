@@ -21,13 +21,13 @@
   },
   "armL": {
     "a": 58,
-    "b": 60,
+    "b": -60,
     "hand": "open",
     "layer": "back"
   },
   "armR": {
     "a": 50,
-    "b": 75,
+    "b": -75,
     "hand": "open",
     "layer": "front"
   }
