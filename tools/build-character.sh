@@ -16,6 +16,12 @@
 # of --scale. The runtime converts to world space (y-up) exactly once, in RiggedEntity. Changing
 # --scale therefore changes only image resolution, never the rig.
 #
+# A rig with a "slots" list (export.js --slots) also gets its slots/*.svg variants rasterized and
+# trimmed the same way. A slot is a set of images of which one is drawn on its bone, in front of the
+# bone's own part; the generated rig lists them under "slots". With slots, every bone z is ten times
+# its part number, so that a slot (z = its bone's z + its position + 1) sits just in front of its
+# bone and still behind the next part.
+#
 # Requires: rsvg-convert, python3 with Pillow. Outputs are committed - CI has neither.
 set -euo pipefail
 
@@ -51,7 +57,8 @@ echo "building $NAME: ${CANVAS}px canvas at scale $SCALE -> ${RASTER}px raster"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
-for svg in "$SRC"/parts/*.svg; do
+for svg in "$SRC"/parts/*.svg "$SRC"/slots/*.svg; do
+  [ -e "$svg" ] || continue
   rsvg-convert -w "$RASTER" -h "$RASTER" "$svg" -o "$STAGE/$(basename "${svg%.svg}").png"
 done
 
@@ -70,6 +77,7 @@ scale, canvas = float(os.environ["SCALE"]), int(os.environ["CANVAS"])
 source = json.load(open(os.path.join(src, "rig.json")))
 
 bones = []
+zscale = 10 if source.get("slots") else 1
 fx0 = fy0 = float("inf")
 fx1 = fy1 = float("-inf")
 
@@ -107,10 +115,39 @@ for bone_id, bone in source["bones"].items():
         "partHeight": y1 - y0,
         # Draw order is the part's file-number prefix, NOT the bone tree: the far arm draws
         # behind the torso and the near arm in front, though both hang off the same bone.
-        "z": int(part.split("_", 1)[0]),
+        "z": int(part.split("_", 1)[0]) * zscale,
     })
 
 bones.sort(key=lambda b: b["z"])
+
+slots = []
+bone_z = {b["id"]: b["z"] for b in bones}
+used = {}
+for slot in source.get("slots", []):
+    used[slot["bone"]] = used.get(slot["bone"], 0) + 1
+    variants = []
+    for variant in slot["variants"]:
+        part = variant["part"]
+        image = Image.open(os.path.join(stage, f"{part}.png")).convert("RGBA")
+        box = image.getchannel("A").getbbox()
+        if box is None:
+            raise SystemExit(f"slot part '{part}' is fully transparent")
+        image.crop(box).save(os.path.join(out_sprites, f"{part}.png"))
+        x0, y0, x1, y1 = (v / scale for v in box)
+        variants.append({
+            "id": variant["id"],
+            "part": f"sprites/characters/{name}/{part}.png",
+            "trimX": x0,
+            "trimY": y0,
+            "partWidth": x1 - x0,
+            "partHeight": y1 - y0,
+        })
+    slots.append({
+        "id": slot["id"],
+        "bone": slot["bone"],
+        "z": bone_z[slot["bone"]] + used[slot["bone"]],
+        "variants": variants,
+    })
 
 json.dump({
     "id": name,
@@ -121,10 +158,11 @@ json.dump({
     "figureWidth": fx1 - fx0,
     "figureHeight": fy1 - fy0,
     "bones": bones,
+    **({"slots": slots} if slots else {}),
 }, open(out_rig, "w"), indent=2)
 open(out_rig, "a").write("\n")
 
-print(f"  {len(bones)} parts -> {out_sprites}")
+print(f"  {len(bones)} parts, {len(slots)} slots -> {out_sprites}")
 print(f"  figure {fx1 - fx0:.0f}x{fy1 - fy0:.0f} at ({fx0:.0f},{fy0:.0f}) in {canvas}px canvas")
 print(f"  rig -> {out_rig}")
 PY
