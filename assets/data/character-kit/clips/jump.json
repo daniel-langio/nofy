@@ -1,0 +1,39 @@
+{
+  "id": "jump",
+  "fps": 30,
+  "startFrame": 0,
+  "endFrame": 44,
+  "rigVersion": "humanoid-v3",
+  "keys": [
+    {
+      "frame": 0,
+      "pose": "stand",
+      "ease": "inOut"
+    },
+    {
+      "frame": 6,
+      "pose": "crouch",
+      "ease": "inOut"
+    },
+    {
+      "frame": 14,
+      "pose": "jump",
+      "ease": "out"
+    },
+    {
+      "frame": 24,
+      "pose": "jump",
+      "ease": "hold"
+    },
+    {
+      "frame": 32,
+      "pose": "crouch",
+      "ease": "in"
+    },
+    {
+      "frame": 44,
+      "pose": "stand",
+      "ease": "inOut"
+    }
+  ]
+}

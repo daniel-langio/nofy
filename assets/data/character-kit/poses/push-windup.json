@@ -1,0 +1,34 @@
+{
+  "name": "Push wind-up",
+  "look": "ahead",
+  "expr": "calm",
+  "root": {
+    "x": 8,
+    "y": 22,
+    "rot": 0
+  },
+  "spine": 8,
+  "neck": -4,
+  "legL": {
+    "a": -26,
+    "b": 40,
+    "foot": 10
+  },
+  "legR": {
+    "a": 28,
+    "b": 16,
+    "foot": -6
+  },
+  "armL": {
+    "a": 58,
+    "b": -60,
+    "hand": "open",
+    "layer": "back"
+  },
+  "armR": {
+    "a": 50,
+    "b": -75,
+    "hand": "open",
+    "layer": "front"
+  }
+}

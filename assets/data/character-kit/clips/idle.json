@@ -1,0 +1,24 @@
+{
+  "id": "idle",
+  "fps": 30,
+  "startFrame": 0,
+  "endFrame": 90,
+  "rigVersion": "humanoid-v3",
+  "keys": [
+    {
+      "frame": 0,
+      "pose": "stand",
+      "ease": "inOut"
+    },
+    {
+      "frame": 45,
+      "pose": "idle-breath",
+      "ease": "inOut"
+    },
+    {
+      "frame": 90,
+      "pose": "stand",
+      "ease": "inOut"
+    }
+  ]
+}

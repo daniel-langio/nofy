@@ -1,0 +1,34 @@
+{
+  "name": "Pushed, regaining balance",
+  "look": "ahead",
+  "expr": "worried",
+  "root": {
+    "x": 8,
+    "y": 14,
+    "rot": 0
+  },
+  "spine": 6,
+  "neck": -4,
+  "legL": {
+    "a": 8,
+    "b": 20,
+    "foot": -4
+  },
+  "legR": {
+    "a": -8,
+    "b": 20,
+    "foot": 4
+  },
+  "armL": {
+    "a": -24,
+    "b": -14,
+    "hand": "relaxed",
+    "layer": "back"
+  },
+  "armR": {
+    "a": 28,
+    "b": -16,
+    "hand": "relaxed",
+    "layer": "front"
+  }
+}
