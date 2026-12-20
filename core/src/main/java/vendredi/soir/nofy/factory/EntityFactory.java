@@ -63,6 +63,7 @@ public final class EntityFactory {
     if (definition.getCharacterId() != null) {
       ClipAnimator animator =
           new ClipAnimator(CharacterKitLoader.shared(), definition.getCharacterId(), actions);
+      entity.setExpressions(CharacterKitLoader.shared().getExpressions());
       animator.showPose(entity, "stand");
       entity.setClipAnimator(animator);
       entity.play(defaultActionId);
