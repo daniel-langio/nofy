@@ -17,7 +17,7 @@
       "trimY": 916.0,
       "partWidth": 70.0,
       "partHeight": 28.0,
-      "z": 1
+      "z": 10
     },
     {
       "id": "shin_far",
@@ -29,7 +29,7 @@
       "trimY": 726.0,
       "partWidth": 72.0,
       "partHeight": 196.0,
-      "z": 2
+      "z": 20
     },
     {
       "id": "thigh_far",
@@ -41,7 +41,7 @@
       "trimY": 592.0,
       "partWidth": 76.0,
       "partHeight": 202.0,
-      "z": 3
+      "z": 30
     },
     {
       "id": "pelvis",
@@ -53,7 +53,7 @@
       "trimY": 612.0,
       "partWidth": 148.0,
       "partHeight": 86.0,
-      "z": 4
+      "z": 40
     },
     {
       "id": "foot_near",
@@ -65,7 +65,7 @@
       "trimY": 916.0,
       "partWidth": 70.0,
       "partHeight": 28.0,
-      "z": 5
+      "z": 50
     },
     {
       "id": "shin_near",
@@ -77,7 +77,7 @@
       "trimY": 726.0,
       "partWidth": 72.0,
       "partHeight": 196.0,
-      "z": 6
+      "z": 60
     },
     {
       "id": "thigh_near",
@@ -89,7 +89,7 @@
       "trimY": 592.0,
       "partWidth": 76.0,
       "partHeight": 202.0,
-      "z": 7
+      "z": 70
     },
     {
       "id": "upperarm_far",
@@ -101,7 +101,7 @@
       "trimY": 464.0,
       "partWidth": 48.0,
       "partHeight": 132.0,
-      "z": 8
+      "z": 80
     },
     {
       "id": "forearm_far",
@@ -113,7 +113,7 @@
       "trimY": 548.0,
       "partWidth": 50.0,
       "partHeight": 134.0,
-      "z": 9
+      "z": 90
     },
     {
       "id": "hand_far",
@@ -125,7 +125,7 @@
       "trimY": 662.0,
       "partWidth": 50.0,
       "partHeight": 58.0,
-      "z": 10
+      "z": 100
     },
     {
       "id": "torso",
@@ -137,7 +137,7 @@
       "trimY": 452.0,
       "partWidth": 172.0,
       "partHeight": 196.0,
-      "z": 11
+      "z": 110
     },
     {
       "id": "neck",
@@ -149,7 +149,7 @@
       "trimY": 404.0,
       "partWidth": 44.0,
       "partHeight": 78.0,
-      "z": 12
+      "z": 120
     },
     {
       "id": "head",
@@ -161,7 +161,7 @@
       "trimY": 286.0,
       "partWidth": 160.0,
       "partHeight": 150.0,
-      "z": 13
+      "z": 130
     },
     {
       "id": "upperarm_near",
@@ -173,7 +173,7 @@
       "trimY": 464.0,
       "partWidth": 48.0,
       "partHeight": 132.0,
-      "z": 14
+      "z": 140
     },
     {
       "id": "forearm_near",
@@ -185,7 +185,7 @@
       "trimY": 548.0,
       "partWidth": 50.0,
       "partHeight": 134.0,
-      "z": 15
+      "z": 150
     },
     {
       "id": "hand_near",
@@ -197,7 +197,443 @@
       "trimY": 662.0,
       "partWidth": 48.0,
       "partHeight": 58.0,
-      "z": 16
+      "z": 160
+    }
+  ],
+  "slots": [
+    {
+      "id": "eyes",
+      "bone": "head",
+      "z": 131,
+      "variants": [
+        {
+          "id": "squeeze",
+          "part": "sprites/characters/bastien/eyes_squeeze.png",
+          "trimX": 472.0,
+          "trimY": 356.0,
+          "partWidth": 80.0,
+          "partHeight": 14.0
+        },
+        {
+          "id": "open",
+          "part": "sprites/characters/bastien/eyes_open.png",
+          "trimX": 470.0,
+          "trimY": 354.0,
+          "partWidth": 72.0,
+          "partHeight": 20.0
+        },
+        {
+          "id": "happy",
+          "part": "sprites/characters/bastien/eyes_happy.png",
+          "trimX": 472.0,
+          "trimY": 356.0,
+          "partWidth": 80.0,
+          "partHeight": 16.0
+        },
+        {
+          "id": "half",
+          "part": "sprites/characters/bastien/eyes_half.png",
+          "trimX": 466.0,
+          "trimY": 358.0,
+          "partWidth": 80.0,
+          "partHeight": 12.0
+        },
+        {
+          "id": "wide",
+          "part": "sprites/characters/bastien/eyes_wide.png",
+          "trimX": 468.0,
+          "trimY": 352.0,
+          "partWidth": 76.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "closed",
+          "part": "sprites/characters/bastien/eyes_closed.png",
+          "trimX": 472.0,
+          "trimY": 360.0,
+          "partWidth": 80.0,
+          "partHeight": 12.0
+        },
+        {
+          "id": "down",
+          "part": "sprites/characters/bastien/eyes_down.png",
+          "trimX": 470.0,
+          "trimY": 358.0,
+          "partWidth": 72.0,
+          "partHeight": 20.0
+        }
+      ]
+    },
+    {
+      "id": "brows",
+      "bone": "head",
+      "z": 132,
+      "variants": [
+        {
+          "id": "neutral",
+          "part": "sprites/characters/bastien/brows_neutral.png",
+          "trimX": 462.0,
+          "trimY": 322.0,
+          "partWidth": 100.0,
+          "partHeight": 18.0
+        },
+        {
+          "id": "up",
+          "part": "sprites/characters/bastien/brows_up.png",
+          "trimX": 462.0,
+          "trimY": 310.0,
+          "partWidth": 100.0,
+          "partHeight": 20.0
+        },
+        {
+          "id": "worried",
+          "part": "sprites/characters/bastien/brows_worried.png",
+          "trimX": 462.0,
+          "trimY": 314.0,
+          "partWidth": 100.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "angry",
+          "part": "sprites/characters/bastien/brows_angry.png",
+          "trimX": 462.0,
+          "trimY": 316.0,
+          "partWidth": 100.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "low",
+          "part": "sprites/characters/bastien/brows_low.png",
+          "trimX": 462.0,
+          "trimY": 326.0,
+          "partWidth": 100.0,
+          "partHeight": 16.0
+        },
+        {
+          "id": "skeptic",
+          "part": "sprites/characters/bastien/brows_skeptic.png",
+          "trimX": 462.0,
+          "trimY": 310.0,
+          "partWidth": 100.0,
+          "partHeight": 30.0
+        }
+      ]
+    },
+    {
+      "id": "mouth",
+      "bone": "head",
+      "z": 133,
+      "variants": [
+        {
+          "id": "laugh",
+          "part": "sprites/characters/bastien/mouth_laugh.png",
+          "trimX": 490.0,
+          "trimY": 406.0,
+          "partWidth": 44.0,
+          "partHeight": 32.0
+        },
+        {
+          "id": "smile",
+          "part": "sprites/characters/bastien/mouth_smile.png",
+          "trimX": 496.0,
+          "trimY": 412.0,
+          "partWidth": 32.0,
+          "partHeight": 10.0
+        },
+        {
+          "id": "grin",
+          "part": "sprites/characters/bastien/mouth_grin.png",
+          "trimX": 490.0,
+          "trimY": 406.0,
+          "partWidth": 44.0,
+          "partHeight": 32.0
+        },
+        {
+          "id": "pout",
+          "part": "sprites/characters/bastien/mouth_pout.png",
+          "trimX": 502.0,
+          "trimY": 408.0,
+          "partWidth": 16.0,
+          "partHeight": 14.0
+        },
+        {
+          "id": "sip",
+          "part": "sprites/characters/bastien/mouth_sip.png",
+          "trimX": 502.0,
+          "trimY": 408.0,
+          "partWidth": 16.0,
+          "partHeight": 14.0
+        },
+        {
+          "id": "o",
+          "part": "sprites/characters/bastien/mouth_o.png",
+          "trimX": 502.0,
+          "trimY": 410.0,
+          "partWidth": 20.0,
+          "partHeight": 22.0
+        },
+        {
+          "id": "wobble",
+          "part": "sprites/characters/bastien/mouth_wobble.png",
+          "trimX": 494.0,
+          "trimY": 414.0,
+          "partWidth": 36.0,
+          "partHeight": 12.0
+        },
+        {
+          "id": "frown",
+          "part": "sprites/characters/bastien/mouth_frown.png",
+          "trimX": 496.0,
+          "trimY": 416.0,
+          "partWidth": 32.0,
+          "partHeight": 10.0
+        },
+        {
+          "id": "flat",
+          "part": "sprites/characters/bastien/mouth_flat.png",
+          "trimX": 498.0,
+          "trimY": 414.0,
+          "partWidth": 28.0,
+          "partHeight": 6.0
+        }
+      ]
+    },
+    {
+      "id": "mustache",
+      "bone": "head",
+      "z": 134,
+      "variants": [
+        {
+          "id": "laugh",
+          "part": "sprites/characters/bastien/mustache_laugh.png",
+          "trimX": 478.0,
+          "trimY": 390.0,
+          "partWidth": 68.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "smile",
+          "part": "sprites/characters/bastien/mustache_smile.png",
+          "trimX": 478.0,
+          "trimY": 390.0,
+          "partWidth": 68.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "grin",
+          "part": "sprites/characters/bastien/mustache_grin.png",
+          "trimX": 478.0,
+          "trimY": 390.0,
+          "partWidth": 68.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "pout",
+          "part": "sprites/characters/bastien/mustache_pout.png",
+          "trimX": 478.0,
+          "trimY": 390.0,
+          "partWidth": 68.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "sip",
+          "part": "sprites/characters/bastien/mustache_sip.png",
+          "trimX": 478.0,
+          "trimY": 390.0,
+          "partWidth": 68.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "o",
+          "part": "sprites/characters/bastien/mustache_o.png",
+          "trimX": 478.0,
+          "trimY": 390.0,
+          "partWidth": 68.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "wobble",
+          "part": "sprites/characters/bastien/mustache_wobble.png",
+          "trimX": 478.0,
+          "trimY": 390.0,
+          "partWidth": 68.0,
+          "partHeight": 24.0
+        },
+        {
+          "id": "frown",
+          "part": "sprites/characters/bastien/mustache_frown.png",
+          "trimX": 478.0,
+          "trimY": 390.0,
+          "partWidth": 68.0,
+          "partHeight": 26.0
+        },
+        {
+          "id": "flat",
+          "part": "sprites/characters/bastien/mustache_flat.png",
+          "trimX": 478.0,
+          "trimY": 390.0,
+          "partWidth": 68.0,
+          "partHeight": 24.0
+        }
+      ]
+    },
+    {
+      "id": "hand_far",
+      "bone": "hand_far",
+      "z": 101,
+      "variants": [
+        {
+          "id": "relaxed",
+          "part": "sprites/characters/bastien/hand_far_relaxed.png",
+          "trimX": 436.0,
+          "trimY": 662.0,
+          "partWidth": 50.0,
+          "partHeight": 58.0
+        },
+        {
+          "id": "open",
+          "part": "sprites/characters/bastien/hand_far_open.png",
+          "trimX": 428.0,
+          "trimY": 662.0,
+          "partWidth": 62.0,
+          "partHeight": 62.0
+        },
+        {
+          "id": "fist",
+          "part": "sprites/characters/bastien/hand_far_fist.png",
+          "trimX": 442.0,
+          "trimY": 662.0,
+          "partWidth": 44.0,
+          "partHeight": 40.0
+        },
+        {
+          "id": "point",
+          "part": "sprites/characters/bastien/hand_far_point.png",
+          "trimX": 440.0,
+          "trimY": 662.0,
+          "partWidth": 46.0,
+          "partHeight": 60.0
+        },
+        {
+          "id": "peace",
+          "part": "sprites/characters/bastien/hand_far_peace.png",
+          "trimX": 440.0,
+          "trimY": 662.0,
+          "partWidth": 46.0,
+          "partHeight": 62.0
+        },
+        {
+          "id": "thumbsup",
+          "part": "sprites/characters/bastien/hand_far_thumbsup.png",
+          "trimX": 444.0,
+          "trimY": 648.0,
+          "partWidth": 42.0,
+          "partHeight": 54.0
+        },
+        {
+          "id": "claw",
+          "part": "sprites/characters/bastien/hand_far_claw.png",
+          "trimX": 432.0,
+          "trimY": 662.0,
+          "partWidth": 54.0,
+          "partHeight": 52.0
+        },
+        {
+          "id": "pinch",
+          "part": "sprites/characters/bastien/hand_far_pinch.png",
+          "trimX": 442.0,
+          "trimY": 662.0,
+          "partWidth": 44.0,
+          "partHeight": 48.0
+        },
+        {
+          "id": "wave",
+          "part": "sprites/characters/bastien/hand_far_wave.png",
+          "trimX": 428.0,
+          "trimY": 662.0,
+          "partWidth": 58.0,
+          "partHeight": 62.0
+        }
+      ]
+    },
+    {
+      "id": "hand_near",
+      "bone": "hand_near",
+      "z": 161,
+      "variants": [
+        {
+          "id": "relaxed",
+          "part": "sprites/characters/bastien/hand_near_relaxed.png",
+          "trimX": 528.0,
+          "trimY": 662.0,
+          "partWidth": 48.0,
+          "partHeight": 58.0
+        },
+        {
+          "id": "open",
+          "part": "sprites/characters/bastien/hand_near_open.png",
+          "trimX": 518.0,
+          "trimY": 662.0,
+          "partWidth": 62.0,
+          "partHeight": 62.0
+        },
+        {
+          "id": "fist",
+          "part": "sprites/characters/bastien/hand_near_fist.png",
+          "trimX": 532.0,
+          "trimY": 662.0,
+          "partWidth": 44.0,
+          "partHeight": 40.0
+        },
+        {
+          "id": "point",
+          "part": "sprites/characters/bastien/hand_near_point.png",
+          "trimX": 532.0,
+          "trimY": 662.0,
+          "partWidth": 44.0,
+          "partHeight": 60.0
+        },
+        {
+          "id": "peace",
+          "part": "sprites/characters/bastien/hand_near_peace.png",
+          "trimX": 532.0,
+          "trimY": 662.0,
+          "partWidth": 44.0,
+          "partHeight": 62.0
+        },
+        {
+          "id": "thumbsup",
+          "part": "sprites/characters/bastien/hand_near_thumbsup.png",
+          "trimX": 536.0,
+          "trimY": 648.0,
+          "partWidth": 40.0,
+          "partHeight": 54.0
+        },
+        {
+          "id": "claw",
+          "part": "sprites/characters/bastien/hand_near_claw.png",
+          "trimX": 524.0,
+          "trimY": 662.0,
+          "partWidth": 52.0,
+          "partHeight": 52.0
+        },
+        {
+          "id": "pinch",
+          "part": "sprites/characters/bastien/hand_near_pinch.png",
+          "trimX": 534.0,
+          "trimY": 662.0,
+          "partWidth": 42.0,
+          "partHeight": 48.0
+        },
+        {
+          "id": "wave",
+          "part": "sprites/characters/bastien/hand_near_wave.png",
+          "trimX": 520.0,
+          "trimY": 662.0,
+          "partWidth": 56.0,
+          "partHeight": 62.0
+        }
+      ]
     }
   ]
 }
