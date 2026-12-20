@@ -20,7 +20,7 @@ public class ClipAnimator {
   private boolean loop;
   private float elapsed;
   private ResolvedPose held;
-  private boolean mirrored;
+  private Boolean facingRight;
   private float vx;
 
   public ClipAnimator(CharacterKit kit, String characterId, Map<String, ActionDefinition> actions) {
@@ -51,7 +51,12 @@ public class ClipAnimator {
 
   /** Turns the character to face right whatever its poses say; false leaves each pose's facing. */
   public void setMirrored(boolean mirrored) {
-    this.mirrored = mirrored;
+    this.facingRight = mirrored ? Boolean.TRUE : null;
+  }
+
+  /** Makes the character face the given way whatever its poses say. */
+  public void setFacingRight(boolean facingRight) {
+    this.facingRight = facingRight;
   }
 
   public void update(RiggedEntity entity, float deltaTime) {
@@ -72,7 +77,7 @@ public class ClipAnimator {
   }
 
   private void apply(RiggedEntity entity, ResolvedPose pose) {
-    if (mirrored) pose.facing = "right";
+    if (facingRight != null) pose.facing = facingRight ? "right" : "left";
     PoseApplier.apply(entity, rig, pose);
   }
 }
