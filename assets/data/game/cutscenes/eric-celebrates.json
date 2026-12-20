@@ -1,0 +1,9 @@
+{
+  "id": "eric-celebrates",
+  "steps": [
+    { "type": "moveTo", "actor": "eric", "x": 100, "y": 40, "speed": 40 },
+    { "type": "say", "actor": "eric", "text": "You waved! Come play!", "ticks": 90 },
+    { "type": "play", "actor": "eric", "action": "hop-and-wave", "ticks": 130 },
+    { "type": "do", "effect": { "type": "setFlag", "name": "eric_celebrated", "value": 1 } }
+  ]
+}
