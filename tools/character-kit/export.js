@@ -3,13 +3,18 @@
 // straight down), into assets-src/characters/<id>/{rig.json,parts/NN_<bone>.svg}.
 // Then run tools/build-character.sh <id> to rasterize.
 //
-//   node tools/character-kit/export.js [id...]
+//   node tools/character-kit/export.js [id...] [--body <bodyType>] [--outfit <outfit>] [--out <dir>]
+//
+// Without --body/--outfit a character keeps its own build and clothes. With either, the character
+// is built from wardrobe.json (body type, outfit; see wardrobe.js) into
+// assets-src/characters/<id>-<body>-<outfit>/ unless --out says otherwise.
 //
 // Geometry comes from kit.js (the prototype's own drawing code). Each limb segment is a straight
 // capsule from its pivot to its child's pivot, so parent and child overlap fully at any angle.
 const fs = require('fs');
 const path = require('path');
 const makeKit = require('./kit.js');
+const W = require('./wardrobe.js');
 
 const ROOT = path.resolve(__dirname, '../..');
 const DATA = path.join(ROOT, 'assets/data/character-kit');
@@ -17,6 +22,7 @@ const read = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
 const catalog = read('characters.json');
 const gestures = read('gestures.json');
 const exprs = read('expressions.json');
+const wardrobe = read('wardrobe.json');
 
 // Body frame (300 wide, y down) to the 1024 canvas: X = 512 + (x - 150) * s, ground at GROUND_Y.
 // Runtime pose offsets use the same factor (canvasScale in characters.json).
@@ -33,7 +39,9 @@ const BONES = [
   ['upperarm_near', 'torso'], ['forearm_near', 'upperarm_near'], ['hand_near', 'forearm_near'],
 ];
 
-function exportCharacter(id) {
+// Either flag selects the wardrobe builder, even when it names "own".
+function exportCharacter(id, { body, outfit, out } = {}) {
+  if (body !== undefined || outfit !== undefined) return exportVariant(id, body || 'own', outfit || 'own', out);
   const ch = catalog.characters[id];
   const b = ch.build;
   const COL = ch.colors;
@@ -129,17 +137,128 @@ function exportCharacter(id) {
     P['foot_' + side] = [Lg.H[0], Lg.H[1] + SOLE_TO_ANKLE];
   }
 
-  const outDir = path.join(ROOT, 'assets-src/characters', id);
+  return writeParts(id, ch.name, path.join(ROOT, 'assets-src/characters', id), svg, P, pt, wrap, out);
+}
+
+// Writes the 16 part SVGs and rig.json; returns the part svgs and the rig for tests.
+function writeParts(id, name, outDefault, svg, P, pt, wrap, out) {
+  const outDir = out || outDefault;
   fs.mkdirSync(path.join(outDir, 'parts'), { recursive: true });
-  const rig = { canvas: [1024, 1024], png_scale: 2, note: `${ch.name}: I-pose bind pose, exported by tools/character-kit/export.js.`, bones: {} };
+  const rig = { canvas: [1024, 1024], png_scale: 2, note: `${name}: I-pose bind pose, exported by tools/character-kit/export.js.`, bones: {} };
+  const parts = {};
   BONES.forEach(([bone, parent], i) => {
     const part = String(i + 1).padStart(2, '0') + '_' + bone;
-    fs.writeFileSync(path.join(outDir, 'parts', part + '.svg'), wrap(svg[bone]));
+    parts[bone] = wrap(svg[bone]);
+    fs.writeFileSync(path.join(outDir, 'parts', part + '.svg'), parts[bone]);
     rig.bones[bone] = { pivot: pt(P[bone]).map((v) => Math.round(v * 10) / 10), parent, part };
   });
   fs.writeFileSync(path.join(outDir, 'rig.json'), JSON.stringify(rig, null, 2) + '\n');
-  console.log('exported', id);
+  console.log('exported', path.relative(ROOT, outDir));
+  return { parts, rig };
 }
 
-const ids = process.argv.slice(2);
-(ids.length ? ids : Object.keys(catalog.characters)).forEach(exportCharacter);
+// A character built from a body type and an outfit of wardrobe.json. Limbs are straight capsules
+// as above; the far limbs use the shade palette, and collars live on the neck part so the neck
+// column never covers them.
+function exportVariant(id, bodyId, outfitId, out) {
+  const ch = catalog.characters[id], b = ch.build;
+  const bodyType = wardrobe.bodyTypes[bodyId], o = wardrobe.outfits[outfitId];
+  if (!bodyType) throw new Error(`unknown body type "${bodyId}": ${Object.keys(wardrobe.bodyTypes).join(', ')}`);
+  if (!o) throw new Error(`unknown outfit "${outfitId}": ${Object.keys(wardrobe.outfits).join(', ')}`);
+  const body = { arm: 1, leg: 1, legLen: 1, angular: false, bust: 0, waistY: 296, thigh: 1, ...wardrobe.characterBodies[id], ...bodyType };
+  const COL = W.dress(ch.colors, o), FAR = W.farPalette(COL, o);
+  const { f, ln } = W;
+  const k = makeKit(id, COL, gestures, exprs.expressions, exprs.lookOffsets);
+  const [H0, N] = [catalog.h0, catalog.n];
+  const rig = W.rigFor(body, b, catalog.adultLengths.leg);
+  const a = S * b.scale, tx = 512 - 150 * a, ty = GROUND_Y + S * (rig.y0 - 598) * b.scale;
+  const pt = (p) => [tx + a * p[0], ty + a * p[1]];
+  const { defs } = W.printer(o);
+  const wrap = (inner) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">` +
+    `<g transform="matrix(${a} 0 0 ${a} ${tx} ${ty})">${inner.includes('url(#print)') ? defs : ''}${inner}</g></svg>\n`;
+
+  const limbs = {};
+  for (const key of ['armL', 'armR', 'legL', 'legR']) {
+    const r = rig[key];
+    limbs[key] = { r, S: r.S, E: [r.S[0], r.S[1] + r.L1], H: [r.S[0], r.S[1] + r.L1 + r.L2] };
+  }
+  const cap = (x, y0_, r0, y1, r1, fill, bottomCap = true) =>
+    `<circle cx="${x}" cy="${y0_}" r="${r0}" fill="${fill}"/>` +
+    (bottomCap ? `<circle cx="${x}" cy="${y1}" r="${r1}" fill="${fill}"/>` : '') +
+    `<path d="M${x - r0} ${y0_} L${x + r0} ${y0_} L${x + r1} ${y1} L${x - r1} ${y1}Z" fill="${fill}"/>`;
+
+  const svg = {};
+  const lw = o.legwear || 'pants';
+  for (const [side, key] of [['far', 'legL'], ['near', 'legR']]) {
+    const L = limbs[key], w = L.r.w, P = side === 'far' ? FAR : COL;
+    const legC = lw === 'pants' ? P.pants : P.skin;
+    const T = [L.S[0], L.S[1] - 12 + Math.max(0, w[0] - 24)];
+    let thigh = cap(L.S[0], T[1], w[0] - 0.5, L.E[1], w[1], legC);
+    if (lw === 'shorts') {
+      // loose board shorts: a wider capsule over the thigh, ending just above the knee, with a hem band
+      const endY = T[1] + (L.E[1] - T[1]) * 1.02, ws = w[0] + 5;
+      thigh += cap(L.S[0], T[1], ws, endY, ws - 1, P.pants) + cap(L.S[0], T[1], ws, endY, ws - 1, 'url(#print)') +
+        `<path d="M${L.S[0] - ws + 1} ${endY - 6} L${L.S[0] + ws - 1} ${endY - 6}" ${ln(5, W.darken(P.pants, 0.2))}/>`;
+    }
+    svg['thigh_' + side] = thigh;
+    const A = [L.H[0], L.H[1] - 8];
+    svg['shin_' + side] =
+      `<g transform="translate(${f(L.H)})"><rect x="-11" y="-4" width="22" height="40" rx="6" fill="${P.sock}"/>` +
+      (lw === 'pants' ? `<rect x="${-25 * body.leg}" y="-18" width="${50 * body.leg}" height="20" rx="6" fill="${W.darken(P.pants, 0.1)}"/>` : '') + '</g>' +
+      cap(L.E[0], L.E[1], w[1], A[1], w[2], legC, lw !== 'pants') +
+      `<circle cx="${L.E[0]}" cy="${L.E[1]}" r="${w[1]}" fill="${legC}"/>`;
+    svg['foot_' + side] = `<g transform="translate(${f(L.H)})">${W.shoeSVG(o.shoe, COL.shoe, P.sock)}</g>`;
+  }
+
+  svg.pelvis = W.crotch(rig, lw === 'none' ? COL.skin : COL.pants) + W.pelvisSVG(body, o, COL);
+  const torso = W.torsoParts(id, body, o, COL);
+  svg.torso = torso.torso;
+  svg.neck = `<path d="M150 208 L150 182" ${ln(30, COL.skinS)}/>` + torso.collar;
+  const headT = `translate(${N[0]} ${N[1] + (b.headDy || 0)}) scale(${b.head}) translate(${-N[0]} ${-N[1]})`;
+  const face = { look: 'ahead', expr: 'calm' };
+  svg.head = `<g transform="${headT}">${k.headSVG(face, 'back')}${k.headSVG(face, 'front')}</g>`;
+
+  const long = o.top ? o.sleeves === 'long' : ch.longSleeves;
+  for (const [side, key] of [['far', 'armL'], ['near', 'armR']]) {
+    const L = limbs[key], far = side === 'far', P = far ? FAR : COL, r = L.r.r, x = L.S[0];
+    const sleeve = o.jacket ? (far ? W.darken(o.jacket, 0.15) : o.jacket) : P.top;
+    const cuff = o.jacket ? (far ? W.darken(o.shirt, 0.12) : o.shirt) : COL.hem;
+    const at = (t) => L.E[1] + (L.H[1] - L.E[1]) * t;
+    let upper = cap(x, L.S[1], r, L.E[1], r, P.skin), fore = cap(x, L.E[1], r, L.H[1], r, P.skin);
+    if (o.top && o.sleeves === 'none') upper += `<circle cx="${x}" cy="${L.S[1]}" r="${14.5 * body.arm}" fill="${P.skin}"/>`;
+    if (long) {
+      const rs = 16.5 * body.arm, wy = at(o.jacket ? 0.74 : 0.82);
+      if (o.jacket) fore += `<path d="M${x} ${at(0.66)} L${x} ${at(0.8)}" ${ln(25 * body.arm, cuff)}/>`;
+      upper += cap(x, L.S[1], rs, L.E[1], rs, sleeve);
+      fore += cap(x, L.E[1], rs, wy, rs, sleeve);
+      if (!o.jacket) fore += `<path d="M${x} ${at(0.76)} L${x} ${wy}" ${ln(35 * body.arm, cuff)}/>`;
+    } else if (!(o.top && o.sleeves === 'none')) {
+      upper += `<path d="M${x} ${L.S[1]} L${x} ${L.S[1] + (L.E[1] - L.S[1]) * 0.5}" ${ln(36 * body.arm, sleeve)}/>`;
+    }
+    svg['upperarm_' + side] = upper;
+    svg['forearm_' + side] = fore;
+    svg['hand_' + side] = `<g transform="translate(${f(L.H)})">${k.handSVG('relaxed', 0, null).replaceAll(COL.skin, P.skin)}</g>`;
+  }
+
+  const P = { pelvis: H0, torso: H0, neck: N, head: N };
+  for (const side of ['far', 'near']) {
+    const A = limbs[side === 'far' ? 'armL' : 'armR'], Lg = limbs[side === 'far' ? 'legL' : 'legR'];
+    P['upperarm_' + side] = A.S; P['forearm_' + side] = A.E; P['hand_' + side] = A.H;
+    P['thigh_' + side] = Lg.S; P['shin_' + side] = Lg.E;
+    P['foot_' + side] = [Lg.H[0], Lg.H[1] + SOLE_TO_ANKLE];
+  }
+  const name = `${ch.name}, ${bodyId} body, ${outfitId} outfit`;
+  return writeParts(id, name, path.join(ROOT, 'assets-src/characters', `${id}-${bodyId}-${outfitId}`), svg, P, pt, wrap, out);
+}
+
+module.exports = { exportCharacter, catalog, wardrobe };
+
+if (require.main === module) {
+  const args = process.argv.slice(2), opts = {}, ids = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i].startsWith('--')) opts[args[i].slice(2)] = args[++i];
+    else ids.push(args[i]);
+  }
+  (ids.length ? ids : Object.keys(catalog.characters)).forEach((id) => exportCharacter(id, opts));
+}
