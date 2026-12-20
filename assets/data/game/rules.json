@@ -1,0 +1,10 @@
+{
+  "rules": [
+    {
+      "id": "eric-celebrates",
+      "on": "eric_befriended",
+      "once": true,
+      "effects": [{ "type": "startCutscene", "cutsceneId": "eric-celebrates" }]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "eric-greeting",
+  "start": "hello",
+  "nodes": {
+    "hello": {
+      "speaker": "eric",
+      "text": "Hi! Do you want to see me jump?",
+      "options": [
+        {
+          "text": "Wave back",
+          "effects": [
+            { "type": "setFlag", "name": "eric_friend", "value": 1 },
+            { "type": "raise", "name": "eric_befriended" }
+          ],
+          "next": "thanks"
+        },
+        { "text": "Ignore", "next": null }
+      ]
+    },
+    "thanks": {
+      "speaker": "eric",
+      "text": "Yay! Watch this!"
+    }
+  }
+}
