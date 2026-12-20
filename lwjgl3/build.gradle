@@ -83,6 +83,15 @@ tasks.register('runCast', JavaExec) {
   if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
 }
 
+tasks.register('runCoop', JavaExec) {
+  group = 'application'
+  mainClass.set('vendredi.soir.nofy.lwjgl3.demo.coop.CoopLauncher')
+  if (project.hasProperty('coopArgs')) args = project.property('coopArgs').split(' ')
+  classpath = sourceSets.test.runtimeClasspath
+  workingDir = rootProject.file('assets').path
+  if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
+}
+
 tasks.register('runArnoldWalk', JavaExec) {
   group = 'application'
   mainClass.set('vendredi.soir.nofy.lwjgl3.demo.arnoldwalk.ArnoldWalkLauncher')

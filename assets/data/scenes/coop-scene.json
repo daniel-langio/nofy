@@ -1,0 +1,8 @@
+{
+  "id": "coop-scene",
+  "entities": [
+    { "entityDefinitionId": "nori", "instanceName": "Nori", "x": 60, "y": 100 },
+    { "entityDefinitionId": "bastien", "instanceName": "Bastien", "x": 60, "y": 100 },
+    { "entityDefinitionId": "eric", "instanceName": "Eric", "x": 110, "y": 100 }
+  ]
+}
