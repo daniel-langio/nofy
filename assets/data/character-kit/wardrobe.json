@@ -1,0 +1,238 @@
+{
+  "bodyTypes": {
+    "own": {
+      "name": "Own build",
+      "group": "own"
+    },
+    "petite": {
+      "name": "Petite",
+      "group": "female",
+      "sh": 84,
+      "ch": 88,
+      "wa": 58,
+      "hp": 90,
+      "bust": 0.35,
+      "waistY": 284,
+      "arm": 0.8,
+      "leg": 0.85,
+      "thigh": 1
+    },
+    "feminine": {
+      "name": "Feminine",
+      "group": "female",
+      "sh": 88,
+      "ch": 96,
+      "wa": 66,
+      "hp": 114,
+      "bust": 0.55,
+      "waistY": 286,
+      "arm": 0.85,
+      "leg": 0.95,
+      "thigh": 1.12
+    },
+    "hourglass": {
+      "name": "Hourglass",
+      "group": "female",
+      "sh": 104,
+      "ch": 118,
+      "wa": 64,
+      "hp": 134,
+      "bust": 0.85,
+      "waistY": 288,
+      "leg": 1.08,
+      "thigh": 1.18
+    },
+    "curvy": {
+      "name": "Curvy",
+      "group": "female",
+      "sh": 92,
+      "ch": 110,
+      "wa": 70,
+      "hp": 152,
+      "bust": 0.95,
+      "waistY": 284,
+      "arm": 0.95,
+      "leg": 1.18,
+      "thigh": 1.35
+    },
+    "pear": {
+      "name": "Pear",
+      "group": "female",
+      "sh": 78,
+      "ch": 90,
+      "wa": 100,
+      "hp": 168,
+      "bust": 0.6,
+      "waistY": 290,
+      "arm": 1.05,
+      "leg": 1.3,
+      "thigh": 1.5
+    },
+    "full": {
+      "name": "Full figure",
+      "group": "female",
+      "sh": 124,
+      "ch": 150,
+      "wa": 162,
+      "hp": 176,
+      "bust": 1.1,
+      "waistY": 300,
+      "arm": 1.4,
+      "leg": 1.45,
+      "thigh": 1.5
+    },
+    "slim": {
+      "name": "Slim",
+      "group": "general",
+      "sh": 84,
+      "ch": 80,
+      "wa": 68,
+      "hp": 80,
+      "arm": 0.8,
+      "leg": 0.8
+    },
+    "average": {
+      "name": "Average",
+      "group": "general",
+      "sh": 100,
+      "ch": 98,
+      "wa": 90,
+      "hp": 100
+    },
+    "athletic": {
+      "name": "Athletic V",
+      "group": "general",
+      "sh": 150,
+      "ch": 138,
+      "wa": 80,
+      "hp": 90,
+      "angular": true,
+      "arm": 1.35,
+      "leg": 1.05
+    },
+    "rectangle": {
+      "name": "Rectangle",
+      "group": "general",
+      "sh": 116,
+      "ch": 116,
+      "wa": 114,
+      "hp": 114,
+      "angular": true,
+      "arm": 1.15,
+      "leg": 1.1
+    },
+    "heavy": {
+      "name": "Heavy",
+      "group": "general",
+      "sh": 112,
+      "ch": 136,
+      "wa": 168,
+      "hp": 146,
+      "arm": 1.3,
+      "leg": 1.35
+    },
+    "squat": {
+      "name": "Squat",
+      "group": "general",
+      "sh": 132,
+      "ch": 156,
+      "wa": 170,
+      "hp": 150,
+      "arm": 1.25,
+      "leg": 1.4,
+      "legLen": 0.7
+    }
+  },
+  "outfits": {
+    "own": {
+      "name": "Own clothes"
+    },
+    "trunks": {
+      "name": "Swim trunks",
+      "top": "none",
+      "sleeves": "none",
+      "legwear": "shorts",
+      "pants": "#FF8A2A",
+      "pattern": "#FFB46E",
+      "drawstring": "#FFFFFF",
+      "shoe": "flipflop",
+      "shoeC": "#2FA38F"
+    },
+    "swimsuit": {
+      "name": "Swimsuit",
+      "top": "swimsuit",
+      "suit": "#FF8A2A",
+      "pattern": "#FFB46E",
+      "sleeves": "none",
+      "legwear": "none",
+      "pants": "#FF8A2A",
+      "shoe": "barefoot"
+    },
+    "professional": {
+      "name": "Business professional",
+      "top": "shirt",
+      "shirt": "#F7F4FF",
+      "tie": "#2F4CA8",
+      "jacket": "#3B3756",
+      "sleeves": "long",
+      "pants": "#3B3756",
+      "sock": "#2A2540",
+      "shoe": "oxford",
+      "shoeC": "#1C1628"
+    },
+    "business": {
+      "name": "Business casual",
+      "top": "shirt",
+      "shirt": "#B9D4F5",
+      "jacket": "#25306A",
+      "sleeves": "long",
+      "pants": "#E4D3B2",
+      "sock": "#8F5A2E",
+      "shoe": "loafer",
+      "shoeC": "#B8743C"
+    },
+    "smart": {
+      "name": "Smart casual",
+      "top": "polo",
+      "shirt": "#FBF8F2",
+      "sleeves": "short",
+      "pants": "#263A73",
+      "sock": "#FFFFFF",
+      "shoe": "sneaker",
+      "shoeC": "#FFFFFF"
+    },
+    "creative": {
+      "name": "Creative casual",
+      "top": "mockneck",
+      "shirt": "#3A3546",
+      "sleeves": "long",
+      "pants": "#5B5868",
+      "sock": "#1C1628",
+      "shoe": "chelsea",
+      "shoeC": "#1C1628"
+    }
+  },
+  "characterBodies": {
+    "nori": {
+      "sh": 100,
+      "ch": 96,
+      "wa": 90,
+      "hp": 100,
+      "yb": 328
+    },
+    "bastien": {
+      "sh": 96,
+      "ch": 110,
+      "wa": 132,
+      "hp": 126,
+      "yb": 340
+    },
+    "eric": {
+      "sh": 100,
+      "ch": 108,
+      "wa": 116,
+      "hp": 110,
+      "yb": 346
+    }
+  }
+}
