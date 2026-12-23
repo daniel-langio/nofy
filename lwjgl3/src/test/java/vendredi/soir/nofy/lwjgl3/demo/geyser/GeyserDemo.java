@@ -100,7 +100,7 @@ public class GeyserDemo extends Game {
     accumulator += Gdx.graphics.getDeltaTime();
     while (accumulator >= TICK_SECONDS) {
       accumulator -= TICK_SECONDS;
-      state = simulation.step(state, input()).state();
+      state = simulation.step(state, commandsFromKeys()).state();
       eruptionTicks =
           "erupt".equals(state.actorById().get("geyser").action()) ? eruptionTicks + 1 : 0;
     }
@@ -112,7 +112,7 @@ public class GeyserDemo extends Game {
     super.logic();
   }
 
-  private List<Command> input() {
+  private List<Command> commandsFromKeys() {
     List<Command> commands = new ArrayList<>();
     float dx = axis(Keys.D, Keys.RIGHT) - axis(Keys.A, Keys.LEFT);
     float dy = axis(Keys.W, Keys.UP) - axis(Keys.S, Keys.DOWN);
