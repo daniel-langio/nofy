@@ -19,10 +19,10 @@ import vendredi.soir.nofy.sim.model.WorldState;
 
 /**
  * Jumps and pushes. A free player starts one with a command and stays in it for the length of its
- * clip. The push lands when the arms reach full extension: the nearest actor within {@link
- * #PUSH_RANGE} in front of the pusher, inside a 60 degree cone each side, is shoved away and plays
- * "pushed". Nothing happens during a cutscene, and an actor in a dialogue can neither act nor be
- * pushed.
+ * clip. The push lands when the arms reach full extension: the nearest actor whose body is within
+ * {@link #PUSH_REACH} of the pusher's body, in front of it, inside a 60 degree cone each side, is
+ * shoved away and plays "pushed". Nothing happens during a cutscene, and an actor in a dialogue can
+ * neither act nor be pushed.
  */
 public class ActionSystem implements SimSystem {
   static final int JUMP_TICKS = 44;
@@ -30,7 +30,7 @@ public class ActionSystem implements SimSystem {
   static final int PUSH_LANDS_AFTER_TICKS = 10;
   static final int PUSHED_TICKS = Push.PUSHED_TICKS;
   static final int DRIFT_TICKS = Push.DRIFT_TICKS;
-  static final float PUSH_RANGE = 30f;
+  static final float PUSH_REACH = 8f;
   static final float PUSH_DISTANCE = 16f;
   private static final float CONE_TANGENT = (float) Math.tan(Math.toRadians(60));
 
@@ -138,7 +138,10 @@ public class ActionSystem implements SimSystem {
               float dy = Math.abs(other.position().y() - pusher.position().y());
               return dx > 0f
                   && dy <= dx * CONE_TANGENT
-                  && pusher.position().distanceTo(other.position()) <= PUSH_RANGE;
+                  && pusher.position().distanceTo(other.position())
+                          - pusher.radius()
+                          - other.radius()
+                      <= PUSH_REACH;
             })
         .min(
             Comparator.comparingDouble(
