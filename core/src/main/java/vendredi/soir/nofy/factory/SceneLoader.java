@@ -28,6 +28,8 @@ public final class SceneLoader {
     SceneDefinition scene =
         GameDataJson.instance().fromJson(SceneDefinition.class, Gdx.files.internal(sceneFilePath));
 
+    world.setDepthSorted(scene.isDepthSorted());
+
     if (scene.getSimulationRange() != null) {
       world.setSimulationRange(scene.getSimulationRange());
     }
@@ -74,7 +76,11 @@ public final class SceneLoader {
         world.setCameraTarget(entity);
       }
 
-      world.addEntity(entity);
+      if (instance.isGround()) {
+        world.addGroundEntity(entity);
+      } else {
+        world.addEntity(entity);
+      }
     }
   }
 }

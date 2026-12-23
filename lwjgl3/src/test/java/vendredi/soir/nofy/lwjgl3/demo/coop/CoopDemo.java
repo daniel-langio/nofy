@@ -24,6 +24,7 @@ import vendredi.soir.nofy.sim.CoopGameFactory;
 import vendredi.soir.nofy.sim.command.Command;
 import vendredi.soir.nofy.sim.event.Event;
 import vendredi.soir.nofy.sim.model.Actor;
+import vendredi.soir.nofy.sim.model.ActorKind;
 import vendredi.soir.nofy.sim.model.Facing;
 import vendredi.soir.nofy.sim.net.ClientSession;
 import vendredi.soir.nofy.sim.net.HostServer;
@@ -165,6 +166,10 @@ public class CoopDemo extends Game {
 
   private void show() {
     for (Actor actor : session.latestState().actorById().values()) {
+      if (actor.kind() == ActorKind.GEYSER) {
+        showGeyser(actor);
+        continue;
+      }
       Entity entity = entityByName.get(entityName(actor));
       if (!(entity instanceof RiggedEntity rigged)) {
         continue;
@@ -175,6 +180,16 @@ public class CoopDemo extends Game {
         rigged.play(actor.action());
       }
     }
+  }
+
+  /** The pool is as wide as the geyser, and the jet stands on its centre. */
+  private void showGeyser(Actor geyser) {
+    Entity pool = entityByName.get("GeyserPool");
+    Entity jet = entityByName.get("GeyserJet");
+    pool.setPosition(
+        geyser.position().x() - pool.getWidth() / 2, geyser.position().y() - pool.getHeight() / 2);
+    jet.setPosition(geyser.position().x() - jet.getWidth() / 2, geyser.position().y());
+    jet.play(geyser.action());
   }
 
   private String entityName(Actor actor) {

@@ -1,0 +1,10 @@
+{
+  "id": "geyser-scene",
+  "depthSorted": true,
+  "entities": [
+    { "entityDefinitionId": "geyser-pool", "instanceName": "GeyserPool", "x": 80, "y": 50, "ground": true },
+    { "entityDefinitionId": "nori", "instanceName": "Nori", "x": 60, "y": 70 },
+    { "entityDefinitionId": "bastien", "instanceName": "Bastien", "x": 122, "y": 70 },
+    { "entityDefinitionId": "geyser-jet", "instanceName": "GeyserJet", "x": 88, "y": 70 }
+  ]
+}

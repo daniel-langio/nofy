@@ -1,5 +1,6 @@
 {
   "id": "cast-scene",
+  "depthSorted": true,
   "entities": [
     { "entityDefinitionId": "nori", "instanceName": "Nori", "x": 40, "y": 60 },
     { "entityDefinitionId": "bastien", "instanceName": "Bastien", "x": 90, "y": 60 },

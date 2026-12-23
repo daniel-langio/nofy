@@ -106,7 +106,7 @@ class ActionSystemTest {
     WorldState world =
         Worlds.with(
             Worlds.player("a", 50, 50),
-            Worlds.player("far", 50 + ActionSystem.PUSH_RANGE + 5, 50),
+            Worlds.player("far", 50 + 2 * Actor.DEFAULT_RADIUS + ActionSystem.PUSH_REACH + 1, 50),
             Worlds.player("beside", 55, 90));
     WorldState current = run(step(world, new Command.Push("a")).state(), ActionSystem.PUSH_TICKS);
 

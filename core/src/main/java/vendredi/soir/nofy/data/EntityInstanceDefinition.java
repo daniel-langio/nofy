@@ -16,4 +16,7 @@ public class EntityInstanceDefinition {
   private List<ActionRule> actionRules;
   private boolean solid = false;
   private boolean cameraTarget = false;
+
+  /** Lies on the ground: drawn before, so under, every other entity whatever its height. */
+  private boolean ground = false;
 }
