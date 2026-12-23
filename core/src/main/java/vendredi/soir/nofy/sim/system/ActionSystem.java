@@ -7,6 +7,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import vendredi.soir.nofy.sim.command.Command;
+import vendredi.soir.nofy.sim.effect.EntityToEntity;
+import vendredi.soir.nofy.sim.effect.FacingPush;
+import vendredi.soir.nofy.sim.effect.Push;
 import vendredi.soir.nofy.sim.event.Event;
 import vendredi.soir.nofy.sim.model.Actor;
 import vendredi.soir.nofy.sim.model.ActorKind;
@@ -25,12 +28,13 @@ public class ActionSystem implements SimSystem {
   static final int JUMP_TICKS = 44;
   static final int PUSH_TICKS = 30;
   static final int PUSH_LANDS_AFTER_TICKS = 10;
-  static final int PUSHED_TICKS = 40;
-  static final int DRIFT_TICKS = 10;
+  static final int PUSHED_TICKS = Push.PUSHED_TICKS;
+  static final int DRIFT_TICKS = Push.DRIFT_TICKS;
   static final float PUSH_RANGE = 30f;
   static final float PUSH_DISTANCE = 16f;
   private static final float CONE_TANGENT = (float) Math.tan(Math.toRadians(60));
 
+  private final EntityToEntity push = new FacingPush(PUSH_DISTANCE);
   private final float minX;
   private final float minY;
   private final float maxX;
@@ -119,19 +123,14 @@ public class ActionSystem implements SimSystem {
   private WorldState shove(WorldState state, Event.Pushed landing) {
     Actor pusher = state.actorById().get(landing.pusherId());
     Actor target = state.actorById().get(landing.targetId());
-    float direction = pusher.facing() == Facing.RIGHT ? 1f : -1f;
-    return state.withActor(
-        target.toBuilder()
-            .action("pushed")
-            .actionTicks(PUSHED_TICKS)
-            .drift(new Vec2(direction * PUSH_DISTANCE / DRIFT_TICKS, 0f))
-            .build());
+    return state.withActor(push.apply(pusher, target, 1f));
   }
 
   private Optional<Actor> nearestInFront(WorldState state, Actor pusher) {
     float direction = pusher.facing() == Facing.RIGHT ? 1f : -1f;
     return state.actorById().values().stream()
         .filter(other -> !other.id().equals(pusher.id()))
+        .filter(other -> other.kind() != ActorKind.GEYSER)
         .filter(other -> !state.dialogueByPlayerId().containsKey(other.id()))
         .filter(
             other -> {
