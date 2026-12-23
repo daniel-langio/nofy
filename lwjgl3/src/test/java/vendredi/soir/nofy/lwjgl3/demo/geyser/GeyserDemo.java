@@ -156,9 +156,9 @@ public class GeyserDemo extends Game {
     shapes.setColor(0.1f, 0.3f, 0.7f, 0.6f);
     shapes.ellipse(
         geyser.position().x() - geyser.radius(),
-        geyser.position().y() - geyser.radius() / 2,
+        geyser.position().y() - geyser.radius(),
         2 * geyser.radius(),
-        geyser.radius());
+        2 * geyser.radius());
     shapes.end();
     Gdx.gl.glDisable(GL20.GL_BLEND);
   }

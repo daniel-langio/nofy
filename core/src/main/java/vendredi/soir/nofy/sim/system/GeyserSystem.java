@@ -12,10 +12,10 @@ import vendredi.soir.nofy.sim.model.WorldState;
 
 /**
  * Geysers erupt for {@link #ERUPTION_TICKS} of every {@link #PERIOD_TICKS} (action "erupt", else
- * "idle") and push away every free actor their body overlaps. The deeper the overlap, the stronger
- * the push: an actor that merely grazes the edge is nudged, one fully inside is thrown the whole
- * {@link #PUSH_DISTANCE}. Actors busy with an action, in a dialogue, or in a cutscene are left
- * alone.
+ * "idle") and push away every free actor whose feet stand inside them. The deeper the body
+ * overlaps, the stronger the push: an actor on the rim is nudged, one fully inside is thrown the
+ * whole {@link #PUSH_DISTANCE}. Actors busy with an action, in a dialogue, or in a cutscene are
+ * left alone.
  */
 public class GeyserSystem implements SimSystem {
   static final int PERIOD_TICKS = 120;
@@ -54,13 +54,19 @@ public class GeyserSystem implements SimSystem {
     return new StepResult(current, events);
   }
 
-  /** How much of the target's body is inside the geyser, from 0 (apart) to 1 (fully inside). */
+  /**
+   * Zero unless the target's feet (its position) are inside the geyser; then how much of its body
+   * is inside, up to 1 when it is fully inside.
+   */
   private float intensity(Actor geyser, Actor target) {
     if (target.kind() == ActorKind.GEYSER) {
       return 0f;
     }
-    float depth =
-        geyser.radius() + target.radius() - geyser.position().distanceTo(target.position());
+    float distance = geyser.position().distanceTo(target.position());
+    if (distance > geyser.radius()) {
+      return 0f;
+    }
+    float depth = geyser.radius() + target.radius() - distance;
     return Math.min(1f, Math.max(0f, depth / (2f * target.radius())));
   }
 

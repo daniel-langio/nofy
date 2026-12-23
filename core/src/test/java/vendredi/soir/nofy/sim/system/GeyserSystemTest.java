@@ -67,18 +67,25 @@ class GeyserSystemTest {
   @Test
   void theDeeperTheOverlapTheStrongerThePush() {
     Actor inside = Worlds.player("deep", 100, 110);
-    Actor grazing = Worlds.player("edge", 100 + 20 + 5 - 2, 100);
+    Actor grazing = Worlds.player("edge", 100 + 20 - 1, 100);
 
     WorldState result = step(world(0, inside, grazing)).state();
 
     assertTrue(shoveDistance(result, "edge") > 0f);
     assertTrue(shoveDistance(result, "edge") < shoveDistance(result, "deep"));
-    assertEquals(2f / 10f * GeyserSystem.PUSH_DISTANCE, shoveDistance(result, "edge"), 0.01f);
+    assertEquals(6f / 10f * GeyserSystem.PUSH_DISTANCE, shoveDistance(result, "edge"), 0.01f);
   }
 
   @Test
   void anActorApartFromTheGeyserIsLeftAlone() {
     WorldState result = step(world(0, Worlds.player("a", 100 + 20 + 5 + 1, 100))).state();
+
+    assertEquals("idle", result.actorById().get("a").action());
+  }
+
+  @Test
+  void anActorWhoseFeetAreOutsideIsLeftAloneEvenIfItsBodyTouchesTheWater() {
+    WorldState result = step(world(0, Worlds.player("a", 100 + 20 + 3, 100))).state();
 
     assertEquals("idle", result.actorById().get("a").action());
   }
