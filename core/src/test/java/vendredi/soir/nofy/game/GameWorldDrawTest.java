@@ -21,6 +21,8 @@ class GameWorldDrawTest {
                   case "getY" -> y;
                   case "getName" -> name;
                   case "draw" -> drawn.add(name);
+                  case "hashCode" -> System.identityHashCode(proxy);
+                  case "equals" -> proxy == args[0];
                   default -> throw new UnsupportedOperationException(method.getName());
                 });
   }
