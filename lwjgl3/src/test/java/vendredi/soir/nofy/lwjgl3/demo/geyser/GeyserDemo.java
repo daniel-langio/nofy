@@ -148,6 +148,22 @@ public class GeyserDemo extends Game {
   }
 
   @Override
+  protected void drawGround() {
+    Actor geyser = state.actorById().get("geyser");
+    Gdx.gl.glEnable(GL20.GL_BLEND);
+    shapes.setProjectionMatrix(viewport.getCamera().combined);
+    shapes.begin(ShapeType.Filled);
+    shapes.setColor(0.1f, 0.3f, 0.7f, 0.6f);
+    shapes.ellipse(
+        geyser.position().x() - geyser.radius(),
+        geyser.position().y() - geyser.radius() / 2,
+        2 * geyser.radius(),
+        geyser.radius());
+    shapes.end();
+    Gdx.gl.glDisable(GL20.GL_BLEND);
+  }
+
+  @Override
   public void draw() {
     super.draw();
     Actor geyser = state.actorById().get("geyser");
@@ -157,8 +173,6 @@ public class GeyserDemo extends Game {
     Gdx.gl.glEnable(GL20.GL_BLEND);
     shapes.setProjectionMatrix(viewport.getCamera().combined);
     shapes.begin(ShapeType.Filled);
-    shapes.setColor(0.1f, 0.3f, 0.7f, 0.45f);
-    shapes.ellipse(x - r, y - r / 2, 2 * r, r);
     if (eruptionTicks > 0) {
       float rise = Math.min(1f, eruptionTicks / (float) RISE_TICKS);
       shapes.setColor(0.6f, 0.85f, 1f, 0.6f);
