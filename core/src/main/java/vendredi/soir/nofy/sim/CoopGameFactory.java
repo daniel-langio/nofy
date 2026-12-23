@@ -18,6 +18,7 @@ import vendredi.soir.nofy.sim.system.ActionSystem;
 import vendredi.soir.nofy.sim.system.CutsceneSystem;
 import vendredi.soir.nofy.sim.system.DialogueSystem;
 import vendredi.soir.nofy.sim.system.EffectApplier;
+import vendredi.soir.nofy.sim.system.GeyserSystem;
 import vendredi.soir.nofy.sim.system.InteractionSystem;
 import vendredi.soir.nofy.sim.system.MovementSystem;
 import vendredi.soir.nofy.sim.system.RuleSystem;
@@ -50,6 +51,7 @@ public class CoopGameFactory {
         List.of(
             new MovementSystem(BOUNDS),
             new ActionSystem(BOUNDS),
+            new GeyserSystem(),
             new InteractionSystem(),
             new DialogueSystem(content, effects),
             new RuleSystem(content, effects),
@@ -66,6 +68,15 @@ public class CoopGameFactory {
                 .facing(Facing.LEFT)
                 .action("idle")
                 .dialogueId("eric-greeting")
+                .build())
+        .withActor(
+            Actor.builder()
+                .id("geyser-1")
+                .kind(ActorKind.GEYSER)
+                .position(new Vec2(150, 60))
+                .facing(Facing.RIGHT)
+                .action("idle")
+                .radius(16)
                 .build());
   }
 

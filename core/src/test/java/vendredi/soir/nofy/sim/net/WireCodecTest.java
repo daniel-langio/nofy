@@ -39,9 +39,18 @@ class WireCodecTest {
             .action("idle")
             .dialogueId("eric-hello")
             .build();
+    Actor geyser =
+        Actor.builder()
+            .id("geyser-1")
+            .kind(ActorKind.GEYSER)
+            .position(new Vec2(150f, 60f))
+            .facing(Facing.RIGHT)
+            .action("erupt")
+            .radius(16.5f)
+            .build();
     return WorldState.builder()
         .tick(123456789012L)
-        .actorById(Map.of(player.id(), player, npc.id(), npc))
+        .actorById(Map.of(player.id(), player, npc.id(), npc, geyser.id(), geyser))
         .flagValueByName(Map.of("met_eric", 2, "coins", -7))
         .dialogueByPlayerId(Map.of("player-1", new DialogueSession("eric-hello", "ask", "eric")))
         .cutscene(new CutsceneRun("intro", 3, 14))

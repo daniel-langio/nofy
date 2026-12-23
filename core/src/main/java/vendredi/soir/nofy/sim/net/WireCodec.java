@@ -227,6 +227,7 @@ public class WireCodec {
       json.set("actionTicks", actor.actionTicks());
       json.set("driftX", actor.drift().x());
       json.set("driftY", actor.drift().y());
+      json.set("radius", actor.radius());
       json.pop();
     }
     json.pop();
@@ -268,6 +269,7 @@ public class WireCodec {
               .dialogueId(actor.getString("dialogueId", null))
               .actionTicks(actor.getInt("actionTicks", 0))
               .drift(new Vec2(actor.getFloat("driftX", 0f), actor.getFloat("driftY", 0f)))
+              .radius(actor.getFloat("radius", 0f))
               .build();
       actors.put(read.id(), read);
     }
