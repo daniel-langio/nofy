@@ -1,5 +1,6 @@
 {
   "id": "geyser-scene",
+  "depthSorted": true,
   "entities": [
     { "entityDefinitionId": "nori", "instanceName": "Nori", "x": 60, "y": 70 },
     { "entityDefinitionId": "bastien", "instanceName": "Bastien", "x": 122, "y": 70 }

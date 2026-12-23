@@ -52,6 +52,7 @@ public abstract class Game {
     followCameraTarget();
 
     ScreenUtils.clear(Color.valueOf("069f66"));
+    drawGround();
     spriteBatch.setProjectionMatrix(viewport.getCamera().combined);
     spriteBatch.begin();
 
@@ -59,6 +60,9 @@ public abstract class Game {
 
     spriteBatch.end();
   }
+
+  /** Drawn after the screen is cleared and under every entity, for things lying on the ground. */
+  protected void drawGround() {}
 
   private void followCameraTarget() {
     Entity target = world.getCameraTarget();

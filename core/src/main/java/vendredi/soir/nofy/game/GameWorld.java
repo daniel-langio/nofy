@@ -17,6 +17,7 @@ import vendredi.soir.nofy.graphics.sprites.SpriteLoader;
 public class GameWorld {
   private List<Entity> entities = new ArrayList<>();
   @Setter private Entity cameraTarget;
+  @Setter private boolean depthSorted;
   @Setter private float simulationRange = Float.MAX_VALUE;
   private final Set<String> activeEvents = new HashSet<>();
 
@@ -63,6 +64,10 @@ public class GameWorld {
   }
 
   public void draw(SpriteBatch batch) {
+    if (depthSorted) {
+      entities.stream().sorted(new DepthOrder()).forEach(entity -> entity.draw(batch));
+      return;
+    }
     entities.forEach(entity -> entity.draw(batch));
   }
 }

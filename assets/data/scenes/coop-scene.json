@@ -1,5 +1,6 @@
 {
   "id": "coop-scene",
+  "depthSorted": true,
   "entities": [
     { "entityDefinitionId": "nori", "instanceName": "Nori", "x": 60, "y": 100 },
     { "entityDefinitionId": "bastien", "instanceName": "Bastien", "x": 60, "y": 100 },
