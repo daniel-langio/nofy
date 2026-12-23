@@ -2,11 +2,7 @@ package vendredi.soir.nofy.lwjgl3.demo.geyser;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -41,19 +37,15 @@ public class GeyserDemo extends Game {
   private static final float[] BOUNDS = {0, 0, 200, 200};
   private static final float TICK_SECONDS = 1f / Simulation.TICKS_PER_SECOND;
   private static final float ZOOM = 0.55f;
-  private static final int RISE_TICKS = 6;
-  private static final float COLUMN_HEIGHT = 30f;
   private static final Map<String, String> ENTITY_NAME_BY_ACTOR_ID =
       Map.of("nori", "Nori", "bastien", "Bastien");
 
   private DemoHelp help;
-  private ShapeRenderer shapes;
   private Simulation simulation;
   private WorldState state;
   private Map<String, Entity> entityByName;
   private final Map<String, String> actionByActorId = new HashMap<>();
   private float accumulator;
-  private int eruptionTicks;
 
   @Override
   public void init() {
@@ -64,7 +56,6 @@ public class GeyserDemo extends Game {
                 + " stand",
             "WASD/arrows: move   Space: jump   F: push Bastien   (walk onto the geyser centre, then"
                 + " its rim)");
-    shapes = new ShapeRenderer();
     Map<String, ActionDefinition> actions = ActionLoader.loadAll("data/actions");
     Map<String, EntityDefinition> entityDefinitions =
         EntityDefinitionLoader.loadAll("data/entities");
@@ -101,10 +92,9 @@ public class GeyserDemo extends Game {
     while (accumulator >= TICK_SECONDS) {
       accumulator -= TICK_SECONDS;
       state = simulation.step(state, commandsFromKeys()).state();
-      eruptionTicks =
-          "erupt".equals(state.actorById().get("geyser").action()) ? eruptionTicks + 1 : 0;
     }
     show();
+    showGeyser();
     OrthographicCamera camera = (OrthographicCamera) viewport.getCamera();
     camera.position.set(95, 80, 0);
     camera.zoom = ZOOM;
@@ -132,6 +122,18 @@ public class GeyserDemo extends Game {
     return Gdx.input.isKeyPressed(first) || Gdx.input.isKeyPressed(second) ? 1f : 0f;
   }
 
+  /** The pool is as wide as the geyser, and the jet stands on its centre. */
+  private void showGeyser() {
+    Actor geyser = state.actorById().get("geyser");
+    float x = geyser.position().x();
+    float y = geyser.position().y();
+    Entity pool = entityByName.get("GeyserPool");
+    Entity jet = entityByName.get("GeyserJet");
+    pool.setPosition(x - pool.getWidth() / 2, y - pool.getHeight() / 2);
+    jet.setPosition(x - jet.getWidth() / 2, y);
+    jet.play(geyser.action());
+  }
+
   private void show() {
     ENTITY_NAME_BY_ACTOR_ID.forEach(
         (actorId, name) -> {
@@ -148,46 +150,13 @@ public class GeyserDemo extends Game {
   }
 
   @Override
-  protected void drawGround() {
-    Actor geyser = state.actorById().get("geyser");
-    Gdx.gl.glEnable(GL20.GL_BLEND);
-    shapes.setProjectionMatrix(viewport.getCamera().combined);
-    shapes.begin(ShapeType.Filled);
-    shapes.setColor(0.1f, 0.3f, 0.7f, 0.6f);
-    shapes.ellipse(
-        geyser.position().x() - geyser.radius(),
-        geyser.position().y() - geyser.radius(),
-        2 * geyser.radius(),
-        2 * geyser.radius());
-    shapes.end();
-    Gdx.gl.glDisable(GL20.GL_BLEND);
-  }
-
-  @Override
   public void draw() {
     super.draw();
-    Actor geyser = state.actorById().get("geyser");
-    float x = geyser.position().x();
-    float y = geyser.position().y();
-    float r = geyser.radius();
-    Gdx.gl.glEnable(GL20.GL_BLEND);
-    shapes.setProjectionMatrix(viewport.getCamera().combined);
-    shapes.begin(ShapeType.Filled);
-    if (eruptionTicks > 0) {
-      float rise = Math.min(1f, eruptionTicks / (float) RISE_TICKS);
-      shapes.setColor(0.6f, 0.85f, 1f, 0.6f);
-      shapes.rect(x - r * 0.6f, y, r * 1.2f, COLUMN_HEIGHT * rise);
-      shapes.setColor(Color.WHITE.r, Color.WHITE.g, Color.WHITE.b, 0.7f);
-      shapes.ellipse(x - r * 0.6f, y + COLUMN_HEIGHT * rise - 3, r * 1.2f, 6);
-    }
-    shapes.end();
-    Gdx.gl.glDisable(GL20.GL_BLEND);
     help.draw();
   }
 
   @Override
   public void dispose() {
-    shapes.dispose();
     help.dispose();
     super.dispose();
   }

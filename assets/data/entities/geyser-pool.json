@@ -1,0 +1,24 @@
+{
+  "id": "geyser-pool",
+  "width": 40,
+  "height": 40,
+  "defaultActionId": "idle",
+  "animations": [
+    {
+      "actionId": "idle",
+      "spriteSheetPath": "sprites/prototypes/geyser/pool.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frameCount": 1,
+      "fps": 1
+    },
+    {
+      "actionId": "erupt",
+      "spriteSheetPath": "sprites/prototypes/geyser/pool.png",
+      "frameWidth": 128,
+      "frameHeight": 128,
+      "frameCount": 1,
+      "fps": 1
+    }
+  ]
+}

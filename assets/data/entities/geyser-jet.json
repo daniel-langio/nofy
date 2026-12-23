@@ -1,0 +1,24 @@
+{
+  "id": "geyser-jet",
+  "width": 24,
+  "height": 36,
+  "defaultActionId": "idle",
+  "animations": [
+    {
+      "actionId": "idle",
+      "spriteSheetPath": "sprites/prototypes/geyser/jet-idle.png",
+      "frameWidth": 96,
+      "frameHeight": 144,
+      "frameCount": 1,
+      "fps": 1
+    },
+    {
+      "actionId": "erupt",
+      "spriteSheetPath": "sprites/prototypes/geyser/jet.png",
+      "frameWidth": 96,
+      "frameHeight": 144,
+      "frameCount": 4,
+      "fps": 14
+    }
+  ]
+}

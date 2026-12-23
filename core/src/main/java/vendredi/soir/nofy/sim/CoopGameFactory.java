@@ -76,7 +76,7 @@ public class CoopGameFactory {
                 .position(new Vec2(150, 60))
                 .facing(Facing.RIGHT)
                 .action("idle")
-                .radius(16)
+                .radius(20)
                 .build());
   }
 
