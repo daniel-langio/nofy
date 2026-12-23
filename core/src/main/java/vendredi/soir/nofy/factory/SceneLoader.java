@@ -76,7 +76,11 @@ public final class SceneLoader {
         world.setCameraTarget(entity);
       }
 
-      world.addEntity(entity);
+      if (instance.isGround()) {
+        world.addGroundEntity(entity);
+      } else {
+        world.addEntity(entity);
+      }
     }
   }
 }

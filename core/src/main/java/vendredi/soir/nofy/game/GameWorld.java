@@ -16,6 +16,7 @@ import vendredi.soir.nofy.graphics.sprites.SpriteLoader;
 @RequiredArgsConstructor
 public class GameWorld {
   private List<Entity> entities = new ArrayList<>();
+  private final Set<Entity> groundEntities = new HashSet<>();
   @Setter private Entity cameraTarget;
   @Setter private boolean depthSorted;
   @Setter private float simulationRange = Float.MAX_VALUE;
@@ -23,6 +24,12 @@ public class GameWorld {
 
   public void addEntity(Entity entity) {
     entities.add(entity);
+  }
+
+  /** An entity lying on the ground: animated like any other, drawn under all of them. */
+  public void addGroundEntity(Entity entity) {
+    entities.add(entity);
+    groundEntities.add(entity);
   }
 
   public void animate(float deltaTime) {
@@ -64,10 +71,11 @@ public class GameWorld {
   }
 
   public void draw(SpriteBatch batch) {
+    entities.stream().filter(groundEntities::contains).forEach(entity -> entity.draw(batch));
+    var standing = entities.stream().filter(entity -> !groundEntities.contains(entity));
     if (depthSorted) {
-      entities.stream().sorted(new DepthOrder()).forEach(entity -> entity.draw(batch));
-      return;
+      standing = standing.sorted(new DepthOrder());
     }
-    entities.forEach(entity -> entity.draw(batch));
+    standing.forEach(entity -> entity.draw(batch));
   }
 }
