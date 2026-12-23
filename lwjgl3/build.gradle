@@ -92,6 +92,14 @@ tasks.register('runCoop', JavaExec) {
   if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
 }
 
+tasks.register('runGeyser', JavaExec) {
+  group = 'application'
+  mainClass.set('vendredi.soir.nofy.lwjgl3.demo.geyser.GeyserLauncher')
+  classpath = sourceSets.test.runtimeClasspath
+  workingDir = rootProject.file('assets').path
+  if (os.contains('mac')) jvmArgs += "-XstartOnFirstThread"
+}
+
 tasks.register('runSlots', JavaExec) {
   group = 'application'
   mainClass.set('vendredi.soir.nofy.lwjgl3.demo.slots.SlotsLauncher')
